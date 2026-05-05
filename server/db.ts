@@ -1,6 +1,6 @@
-import { eq } from "drizzle-orm";
+import { eq, desc, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
-import { InsertUser, users } from "../drizzle/schema";
+import { InsertUser, users, counters, attendants, tickets, calls, systemConfig } from "../drizzle/schema";
 import { ENV } from './_core/env';
 
 let _db: ReturnType<typeof drizzle> | null = null;
@@ -89,4 +89,236 @@ export async function getUserByOpenId(openId: string) {
   return result.length > 0 ? result[0] : undefined;
 }
 
-// TODO: add feature queries here as your schema grows.
+/**
+ * Obter ou criar configuração do sistema
+ */
+export async function getOrCreateSystemConfig() {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db.select().from(systemConfig).limit(1);
+  if (result.length > 0) return result[0];
+
+  // Criar configuração padrão
+  await db.insert(systemConfig).values({
+    lastTicketNumber: 0,
+    lastResetDate: new Date(),
+    clinicName: "EcoClinic",
+  });
+
+  return (await db.select().from(systemConfig).limit(1))[0];
+}
+
+/**
+ * Obter próximo número de senha
+ */
+export async function getNextTicketNumber() {
+  const db = await getDb();
+  if (!db) return null;
+
+  const config = await getOrCreateSystemConfig();
+  if (!config) return null;
+
+  const nextNumber = config.lastTicketNumber + 1;
+  await db.update(systemConfig).set({ lastTicketNumber: nextNumber });
+
+  return nextNumber;
+}
+
+/**
+ * Reiniciar senhas (resetar contador)
+ */
+export async function resetTickets() {
+  const db = await getDb();
+  if (!db) return false;
+
+  await db.update(systemConfig).set({
+    lastTicketNumber: 0,
+    lastResetDate: new Date(),
+  });
+
+  return true;
+}
+
+/**
+ * Criar nova senha
+ */
+export async function createTicket(type: "normal" | "preferential") {
+  const db = await getDb();
+  if (!db) return null;
+
+  const number = await getNextTicketNumber();
+  if (!number) return null;
+
+  await db.insert(tickets).values({
+    number,
+    type,
+    status: "waiting",
+  });
+
+  // Obter a senha criada
+  const created = await db
+    .select()
+    .from(tickets)
+    .where(eq(tickets.number, number))
+    .limit(1);
+
+  return created.length > 0 ? created[0] : null;
+}
+
+/**
+ * Obter senhas aguardando
+ */
+export async function getWaitingTickets() {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db.select().from(tickets).where(eq(tickets.status, "waiting")).orderBy(tickets.createdAt);
+}
+
+/**
+ * Obter senha atual (primeira da fila)
+ */
+export async function getCurrentTicket() {
+  const db = await getDb();
+  if (!db) return null;
+
+  const result = await db
+    .select()
+    .from(tickets)
+    .where(eq(tickets.status, "called"))
+    .orderBy(desc(tickets.calledAt))
+    .limit(1);
+
+  return result.length > 0 ? result[0] : null;
+}
+
+/**
+ * Chamar próxima senha
+ */
+export async function callNextTicket(counterId: number, attendantId: number) {
+  const db = await getDb();
+  if (!db) return null;
+
+  // Obter próxima senha em espera
+  const waitingTickets = await db
+    .select()
+    .from(tickets)
+    .where(eq(tickets.status, "waiting"))
+    .orderBy(tickets.createdAt)
+    .limit(1);
+
+  if (waitingTickets.length === 0) return null;
+
+  const ticket = waitingTickets[0];
+
+  // Atualizar status da senha
+  await db
+    .update(tickets)
+    .set({
+      status: "called",
+      calledAt: new Date(),
+      counterId,
+      attendantId,
+    })
+    .where(eq(tickets.id, ticket.id));
+
+  // Registrar chamada
+  await db.insert(calls).values({
+    ticketId: ticket.id,
+    counterId,
+    attendantId,
+    calledAt: new Date(),
+  });
+
+  return ticket;
+}
+
+/**
+ * Rechamar senha
+ */
+export async function recallTicket(ticketId: number, counterId: number, attendantId: number) {
+  const db = await getDb();
+  if (!db) return null;
+
+  // Registrar nova chamada
+  await db.insert(calls).values({
+    ticketId,
+    counterId,
+    attendantId,
+    calledAt: new Date(),
+  });
+
+  return true;
+}
+
+/**
+ * Marcar senha como atendida
+ */
+export async function serveTicket(ticketId: number) {
+  const db = await getDb();
+  if (!db) return null;
+
+  await db
+    .update(tickets)
+    .set({
+      status: "served",
+      servedAt: new Date(),
+    })
+    .where(eq(tickets.id, ticketId));
+
+  return true;
+}
+
+/**
+ * Obter guichês com atendentes
+ */
+export async function getCountersWithAttendants() {
+  const db = await getDb();
+  if (!db) return [];
+
+  const result = await db.select().from(counters);
+  const attendantsList = await db.select().from(attendants);
+
+  return result.map(counter => ({
+    ...counter,
+    attendants: attendantsList.filter(a => a.counterId === counter.id),
+  }));
+}
+
+/**
+ * Obter estatísticas de atendimentos
+ */
+export async function getAttendanceStats(startDate?: Date, endDate?: Date) {
+  const db = await getDb();
+  if (!db) return null;
+
+  const start = startDate || new Date(new Date().setHours(0, 0, 0, 0));
+  const end = endDate || new Date(new Date().setHours(23, 59, 59, 999));
+
+  const allTickets = await db.select().from(tickets);
+  const filteredTickets = allTickets.filter(
+    t => t.createdAt >= start && t.createdAt <= end
+  );
+
+  const totalTickets = filteredTickets.length;
+  const normalTickets = filteredTickets.filter(t => t.type === 'normal').length;
+  const preferentialTickets = filteredTickets.filter(t => t.type === 'preferential').length;
+  const servedTickets = filteredTickets.filter(t => t.status === 'served').length;
+
+  const serviceTimes = filteredTickets
+    .filter(t => t.calledAt && t.servedAt)
+    .map(t => (t.servedAt!.getTime() - t.calledAt!.getTime()) / 1000);
+
+  const avgServiceTime = serviceTimes.length > 0
+    ? serviceTimes.reduce((a, b) => a + b, 0) / serviceTimes.length
+    : 0;
+
+  return {
+    totalTickets,
+    normalTickets,
+    preferentialTickets,
+    servedTickets,
+    avgServiceTime: Math.round(avgServiceTime),
+  };
+}

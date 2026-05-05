@@ -1,0 +1,60 @@
+# EcoTicket - Sistema de Autoatendimento de Senhas
+
+## Banco de Dados e Backend
+- [x] Criar tabelas: guichês, atendentes, senhas, chamadas, logs de atendimento
+- [x] Implementar API tRPC para CRUD de guichês e atendentes
+- [x] Implementar API tRPC para geração de senhas (normal/preferencial)
+- [x] Implementar API tRPC para chamada de senhas por guichê
+- [x] Implementar API tRPC para rechamada de senhas
+- [x] Implementar API tRPC para reinício de senhas (manual e automático)
+- [x] Implementar API tRPC para obter senhas em tempo real (próximas, atual, histórico)
+- [x] Implementar API tRPC para estatísticas de atendimentos
+
+## Totem (Tela de Autoatendimento)
+- [x] Criar tela do totem com botões "Normal" e "Preferencial"
+- [x] Implementar integração com impressora térmica Epson Elgin i9 via WebUSB
+- [x] Gerar comprovante com logo da clínica, tipo de senha, número, data/hora
+- [x] Implementar ESC-POS para formatação do comprovante
+- [x] Adicionar feedback visual ao usuário após gerar senha
+
+## Painel de Chamada
+- [x] Criar painel de chamada em tempo real
+- [x] Exibir senha atual, número do guichê e nome do atendente
+- [x] Exibir próximas 3 senhas na fila
+- [x] Exibir histórico de senhas já chamadas
+- [x] Implementar atualização em tempo real via polling/WebSocket
+- [x] Design responsivo para TV/monitor
+
+## Área Administrativa
+- [x] Criar interface de administração com autenticação
+- [x] Implementar CRUD de guichês (criar, editar, excluir)
+- [x] Implementar CRUD de atendentes (criar, editar, excluir, associar a guichês)
+- [ ] Botão para chamar próxima senha por guichê
+- [ ] Botão para rechamar senha específica
+- [x] Botão para reiniciar senhas manualmente
+- [ ] Implementar reinício automático de senhas às 00:00 GMT-3
+
+## Dashboard e Estatísticas
+- [x] Criar dashboard com gráficos de atendimentos
+- [ ] Estatísticas por dia, mês e ano
+- [ ] Filtros por guichê e atendente
+- [x] Tempo médio de atendimento
+- [x] Quantidade de atendimentos por período
+- [x] Distribuição de senhas normais vs preferenciais
+
+## Design e Interface
+- [x] Aplicar paleta de cores: azul (#0066CC), laranja (#FF8C42), verde (#00B894)
+- [x] Integrar logo EcoTicket em todas as telas
+- [x] Design minimalista e moderno
+- [x] Design responsivo para desktop, tablet e totem (touch)
+- [x] Temas de cores consistentes em todos os componentes
+
+## Testes e Finalização
+- [ ] Testar geração de senhas
+- [ ] Testar impressão em impressora térmica
+- [ ] Testar painel de chamada em tempo real
+- [ ] Testar CRUD de guichês e atendentes
+- [ ] Testar reinício automático de senhas
+- [ ] Testar dashboard e filtros
+- [ ] Corrigir bugs e otimizar performance
+- [ ] Documentar o sistema
