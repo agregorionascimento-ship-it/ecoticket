@@ -43,6 +43,8 @@ export default function Totem() {
         window.print();
         // Após imprimir, redireciona para painel
         setTimeout(() => {
+          setPrintData(null);
+          setLoading(false);
           window.location.href = "/call-panel";
         }, 1000);
       }, 500);
@@ -84,18 +86,47 @@ export default function Totem() {
     if (!printData) return null;
 
     return (
-      <div className="hidden print:block">
+      <div id="print-area">
         <style>{`
           @media print {
-            body {
+            * {
               margin: 0;
               padding: 0;
             }
-            .print-container {
+            body {
+              margin: 0;
+              padding: 0;
+              background: white;
+            }
+            #print-area {
               width: 80mm;
-              margin: 0 auto;
+              margin: 0;
+              padding: 0;
               font-family: Arial, sans-serif;
               text-align: center;
+              background: white;
+            }
+            .print-container {
+              width: 80mm;
+              margin: 0;
+              padding: 0;
+              font-family: Arial, sans-serif;
+              text-align: center;
+              background: white;
+            }
+            .print-container img {
+              max-width: 70mm;
+              margin-bottom: 20px;
+              display: block;
+            }
+            .print-container div {
+              margin: 0;
+              padding: 0;
+            }
+            @page {
+              size: 80mm auto;
+              margin: 0;
+              padding: 0;
             }
           }
         `}</style>
@@ -105,7 +136,7 @@ export default function Totem() {
             <img
               src={`data:image/png;base64,${printData.clinicLogo}`}
               alt="Clínica"
-              style={{ maxWidth: "70mm", marginBottom: "20px" }}
+              style={{ maxWidth: "70mm", marginBottom: "20px", display: "block" }}
             />
           )}
 
@@ -144,8 +175,10 @@ export default function Totem() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-green-50 to-orange-50 flex flex-col items-center justify-center p-4">
-      {/* Print Component */}
-      <PrintContent />
+      {/* Print Component - Oculto */}
+      <div style={{ display: "none" }}>
+        <PrintContent />
+      </div>
 
       {/* Logo EcoTicket */}
       <div className="mb-12">
