@@ -112,3 +112,9 @@
 - [x] Remover botões de impressora (conexão/status) do Totem
 - [x] Implementar impressão automática ao clicar em Normal/Preferencial
 - [x] Criar interface para chamar senhas no Admin
+
+
+## Ajuste - Botão Chamar Senhas
+- [x] Criar seção separada no Admin para chamar senhas
+- [x] Botão grande e destacado "Chamar Próxima Senha" por guichê
+- [x] Exibição clara de qual senha foi chamada
