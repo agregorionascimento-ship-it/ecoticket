@@ -100,3 +100,9 @@
 - [x] Implementar impressão automática via WebUSB
 - [x] Remover caixa de diálogo do navegador
 - [x] Testar conexão com impressora Elgin i9
+
+
+## Ajustes Finais
+- [x] Corrigir nome "PREFER." no Totem (diminuir fonte se necessário)
+- [x] Refazer painel de administração com layout melhorado
+- [x] Inserir campos para guichês, nomes de atendentes e botão chamar senha

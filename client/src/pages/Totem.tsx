@@ -166,7 +166,7 @@ export default function Totem() {
           {loading ? (
             <Loader2 className="animate-spin mr-4" size={80} />
           ) : (
-            <span>PREFER.</span>
+            <span className="text-4xl">PREFERENCIAL</span>
           )}
         </Button>
       </div>
