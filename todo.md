@@ -93,3 +93,10 @@
 - [x] Ajustar nome "PREFERENCIAL" para caber no botão
 - [x] Redesenhar Admin com nova interface para criar guichês e atendentes
 - [x] Botão de chamar senha para exibir no painel de chamada
+
+
+## Ajuste Impressora Elgin i9
+- [x] Integrar biblioteca ESC-POS para Elgin i9
+- [x] Implementar impressão automática via WebUSB
+- [x] Remover caixa de diálogo do navegador
+- [x] Testar conexão com impressora Elgin i9
