@@ -58,7 +58,6 @@ export default function Totem() {
         const displayNumber =
           ticket.displayNumber ||
           `${type === "normal" ? "N" : "P"}${String(ticket.number).padStart(3, "0")}`;
-        const ticketType = type === "normal" ? "NORMAL" : "PREFERENCIAL";
         const now = new Date();
         const date = now.toLocaleDateString("pt-BR");
         const time = now.toLocaleTimeString("pt-BR");
@@ -66,7 +65,6 @@ export default function Totem() {
         // Prepara dados para impressão
         setPrintData({
           displayNumber,
-          ticketType,
           date,
           time,
           clinicLogo: clinicLogoBase64,
@@ -107,39 +105,36 @@ export default function Totem() {
             <img
               src={`data:image/png;base64,${printData.clinicLogo}`}
               alt="Clínica"
-              style={{ maxWidth: "70mm", marginBottom: "10px" }}
+              style={{ maxWidth: "70mm", marginBottom: "20px" }}
             />
           )}
 
           {/* Separador */}
-          <div style={{ borderTop: "2px dashed #000", margin: "10px 0" }}></div>
+          <div style={{ borderTop: "2px dashed #000", margin: "15px 0" }}></div>
 
           {/* Número da Senha */}
-          <div style={{ fontSize: "48px", fontWeight: "bold", margin: "20px 0" }}>
+          <div style={{ fontSize: "56px", fontWeight: "bold", margin: "20px 0" }}>
             {printData.displayNumber}
           </div>
 
-          {/* Tipo de Senha */}
-          <div style={{ fontSize: "24px", fontWeight: "bold", margin: "10px 0" }}>
-            {printData.ticketType}
-          </div>
-
           {/* Separador */}
-          <div style={{ borderTop: "2px dashed #000", margin: "10px 0" }}></div>
+          <div style={{ borderTop: "2px dashed #000", margin: "15px 0" }}></div>
 
-          {/* Data e Hora */}
-          <div style={{ fontSize: "14px", margin: "10px 0" }}>
+          {/* Data */}
+          <div style={{ fontSize: "16px", margin: "10px 0" }}>
             {printData.date}
           </div>
-          <div style={{ fontSize: "14px", margin: "5px 0" }}>
+
+          {/* Hora */}
+          <div style={{ fontSize: "16px", margin: "5px 0" }}>
             {printData.time}
           </div>
 
           {/* Separador */}
-          <div style={{ borderTop: "2px dashed #000", margin: "10px 0" }}></div>
+          <div style={{ borderTop: "2px dashed #000", margin: "15px 0" }}></div>
 
           {/* Mensagem */}
-          <div style={{ fontSize: "16px", fontWeight: "bold", margin: "15px 0" }}>
+          <div style={{ fontSize: "18px", fontWeight: "bold", margin: "20px 0" }}>
             Aguarde ser chamado
           </div>
         </div>
