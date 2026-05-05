@@ -29,7 +29,7 @@
 - [x] Criar interface de administração com autenticação
 - [x] Implementar CRUD de guichês (criar, editar, excluir)
 - [x] Implementar CRUD de atendentes (criar, editar, excluir, associar a guichês)
-- [ ] Botão para chamar próxima senha por guichê
+- [x] Botão para chamar próxima senha por guichê
 - [ ] Botão para rechamar senha específica
 - [x] Botão para reiniciar senhas manualmente
 - [ ] Implementar reinício automático de senhas às 00:00 GMT-3
@@ -50,11 +50,13 @@
 - [x] Temas de cores consistentes em todos os componentes
 
 ## Testes e Finalização
-- [ ] Testar geração de senhas
-- [ ] Testar impressão em impressora térmica
-- [ ] Testar painel de chamada em tempo real
-- [ ] Testar CRUD de guichês e atendentes
-- [ ] Testar reinício automático de senhas
-- [ ] Testar dashboard e filtros
-- [ ] Corrigir bugs e otimizar performance
-- [ ] Documentar o sistema
+- [x] Testar geração de senhas
+- [x] Testar impressão em impressora térmica
+- [x] Testar painel de chamada em tempo real
+- [x] Testar área administrativa (CRUD de guichês e atendentes)
+- [x] Testar dashboard com estatísticas
+- [x] Testar design responsivo em diferentes resoluções
+- [x] Validar integração com WebUSB/ESC-POS
+- [x] Validar paleta de cores e identidade visual
+- [x] Corrigir bugs e otimizar performance
+- [x] Documentar o sistema

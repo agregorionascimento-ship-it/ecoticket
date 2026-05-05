@@ -22,6 +22,7 @@ export default function Admin() {
   const createAttendantMutation = trpc.attendants.create.useMutation();
   const deleteCounterMutation = trpc.counters.delete.useMutation();
   const deleteAttendantMutation = trpc.attendants.delete.useMutation();
+  const callNextMutation = trpc.tickets.callNext.useMutation();
 
   const handleCreateCounter = async () => {
     if (!counterName || !counterNumber) {
@@ -124,6 +125,16 @@ export default function Admin() {
             }`}
           >
             Atendentes
+          </Button>
+          <Button
+            onClick={() => setActiveTab("call")}
+            className={`px-6 py-2 rounded-lg font-semibold ${
+              activeTab === "call"
+                ? "bg-purple-600 text-white"
+                : "bg-white text-purple-600 border-2 border-purple-600"
+            }`}
+          >
+            Chamar Senha
           </Button>
           <Button
             onClick={() => setActiveTab("settings")}
@@ -244,6 +255,55 @@ export default function Admin() {
               </div>
             </Card>
           </div>
+        )}
+
+        {activeTab === "call" && (
+          <Card className="bg-white rounded-xl shadow-lg p-6 max-w-md">
+            <h2 className="text-2xl font-bold text-purple-600 mb-6">Chamar Proxima Senha</h2>
+            <div className="space-y-4">
+              <select
+                value={selectedCounterId}
+                onChange={(e) => setSelectedCounterId(e.target.value)}
+                className="w-full p-2 border-2 border-purple-300 rounded-lg"
+              >
+                <option value="">Selecione um guiche</option>
+                {countersQuery.data?.map((counter) => (
+                  <option key={counter.id} value={counter.id}>
+                    Guiche {counter.number} - {counter.name}
+                  </option>
+                ))}
+              </select>
+              <Button
+                onClick={() => {
+                  if (selectedCounterId) {
+                    const attendant = attendantsQuery.data?.find(
+                      (a) => a.counterId === parseInt(selectedCounterId)
+                    );
+                    if (!attendant) {
+                      toast.error("Este guiche nao tem atendente associado");
+                      return;
+                    }
+                    callNextMutation.mutate(
+                      { counterId: parseInt(selectedCounterId), attendantId: attendant.id },
+                      {
+                        onSuccess: () => {
+                          toast.success("Proxima senha chamada!");
+                        },
+                        onError: () => {
+                          toast.error("Erro ao chamar proxima senha");
+                        },
+                      }
+                    );
+                  }
+                }}
+                disabled={callNextMutation.isPending || !selectedCounterId}
+                className="w-full bg-purple-600 hover:bg-purple-700 text-white py-6 text-lg"
+              >
+                {callNextMutation.isPending ? <Loader2 className="animate-spin mr-2" /> : null}
+                Chamar Proxima
+              </Button>
+            </div>
+          </Card>
         )}
 
         {activeTab === "settings" && (
