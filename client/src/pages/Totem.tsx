@@ -1,9 +1,8 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
 import { Loader2 } from "lucide-react";
-import { ElginPrinter } from "@/lib/elginPrinter";
 
 const ECOTICKET_LOGO = "/manus-storage/ecoticket-logo_1b230751.jpeg";
 const CLINIC_LOGO = "/manus-storage/clinic-logo_ea04673f.png";
@@ -11,10 +10,9 @@ const CLINIC_LOGO = "/manus-storage/clinic-logo_ea04673f.png";
 export default function Totem() {
   const [loading, setLoading] = useState(false);
   const [clinicLogoBase64, setClinicLogoBase64] = useState<string>("");
-  const [printData, setPrintData] = useState<any>(null);
+  const iframeRef = useRef<HTMLIFrameElement>(null);
 
   const createTicketMutation = trpc.tickets.create.useMutation();
-  const printer = new ElginPrinter();
 
   // Carrega logo da clínica em base64
   useEffect(() => {
@@ -36,20 +34,88 @@ export default function Totem() {
     loadClinicLogo();
   }, []);
 
-  // Abre diálogo de impressão quando há dados para imprimir
-  useEffect(() => {
-    if (printData) {
+  const printReceipt = (displayNumber: string, date: string, time: string) => {
+    if (!iframeRef.current || !clinicLogoBase64) return;
+
+    const iframeDoc = iframeRef.current.contentDocument || iframeRef.current.contentWindow?.document;
+    if (!iframeDoc) return;
+
+    const htmlContent = `
+      <!DOCTYPE html>
+      <html>
+      <head>
+        <meta charset="UTF-8">
+        <style>
+          * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+          }
+          body {
+            font-family: Arial, sans-serif;
+            width: 80mm;
+            margin: 0;
+            padding: 0;
+            background: white;
+          }
+          .container {
+            width: 80mm;
+            text-align: center;
+            padding: 10mm;
+          }
+          img {
+            max-width: 70mm;
+            height: auto;
+            margin-bottom: 15px;
+            display: block;
+          }
+          .separator {
+            border-top: 2px dashed #000;
+            margin: 15px 0;
+          }
+          .ticket-number {
+            font-size: 56px;
+            font-weight: bold;
+            margin: 20px 0;
+          }
+          .date-time {
+            font-size: 16px;
+            margin: 10px 0;
+          }
+          .message {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 20px 0;
+          }
+        </style>
+      </head>
+      <body>
+        <div class="container">
+          <img src="data:image/png;base64,${clinicLogoBase64}" alt="Clínica" />
+          <div class="separator"></div>
+          <div class="ticket-number">${displayNumber}</div>
+          <div class="separator"></div>
+          <div class="date-time">${date}</div>
+          <div class="date-time">${time}</div>
+          <div class="separator"></div>
+          <div class="message">Aguarde ser chamado</div>
+        </div>
+      </body>
+      </html>
+    `;
+
+    iframeDoc.open();
+    iframeDoc.write(htmlContent);
+    iframeDoc.close();
+
+    setTimeout(() => {
+      iframeRef.current?.contentWindow?.print();
+      // Após imprimir, redireciona para painel
       setTimeout(() => {
-        window.print();
-        // Após imprimir, redireciona para painel
-        setTimeout(() => {
-          setPrintData(null);
-          setLoading(false);
-          window.location.href = "/call-panel";
-        }, 1000);
-      }, 500);
-    }
-  }, [printData]);
+        window.location.href = "/call-panel";
+      }, 1000);
+    }, 500);
+  };
 
   const handleCreateTicket = async (type: "normal" | "preferential") => {
     setLoading(true);
@@ -64,15 +130,10 @@ export default function Totem() {
         const date = now.toLocaleDateString("pt-BR");
         const time = now.toLocaleTimeString("pt-BR");
 
-        // Prepara dados para impressão
-        setPrintData({
-          displayNumber,
-          date,
-          time,
-          clinicLogo: clinicLogoBase64,
-        });
-
         toast.success(`Senha ${displayNumber} gerada!`);
+        
+        // Imprime o recibo
+        printReceipt(displayNumber, date, time);
       }
     } catch (error) {
       toast.error("Erro ao gerar senha");
@@ -81,104 +142,14 @@ export default function Totem() {
     }
   };
 
-  // Componente para impressão (oculto)
-  const PrintContent = () => {
-    if (!printData) return null;
-
-    return (
-      <div id="print-area">
-        <style>{`
-          @media print {
-            * {
-              margin: 0;
-              padding: 0;
-            }
-            body {
-              margin: 0;
-              padding: 0;
-              background: white;
-            }
-            #print-area {
-              width: 80mm;
-              margin: 0;
-              padding: 0;
-              font-family: Arial, sans-serif;
-              text-align: center;
-              background: white;
-            }
-            .print-container {
-              width: 80mm;
-              margin: 0;
-              padding: 0;
-              font-family: Arial, sans-serif;
-              text-align: center;
-              background: white;
-            }
-            .print-container img {
-              max-width: 70mm;
-              margin-bottom: 20px;
-              display: block;
-            }
-            .print-container div {
-              margin: 0;
-              padding: 0;
-            }
-            @page {
-              size: 80mm auto;
-              margin: 0;
-              padding: 0;
-            }
-          }
-        `}</style>
-        <div className="print-container">
-          {/* Logo da Clínica */}
-          {printData.clinicLogo && (
-            <img
-              src={`data:image/png;base64,${printData.clinicLogo}`}
-              alt="Clínica"
-              style={{ maxWidth: "70mm", marginBottom: "20px", display: "block" }}
-            />
-          )}
-
-          {/* Separador */}
-          <div style={{ borderTop: "2px dashed #000", margin: "15px 0" }}></div>
-
-          {/* Número da Senha */}
-          <div style={{ fontSize: "56px", fontWeight: "bold", margin: "20px 0" }}>
-            {printData.displayNumber}
-          </div>
-
-          {/* Separador */}
-          <div style={{ borderTop: "2px dashed #000", margin: "15px 0" }}></div>
-
-          {/* Data */}
-          <div style={{ fontSize: "16px", margin: "10px 0" }}>
-            {printData.date}
-          </div>
-
-          {/* Hora */}
-          <div style={{ fontSize: "16px", margin: "5px 0" }}>
-            {printData.time}
-          </div>
-
-          {/* Separador */}
-          <div style={{ borderTop: "2px dashed #000", margin: "15px 0" }}></div>
-
-          {/* Mensagem */}
-          <div style={{ fontSize: "18px", fontWeight: "bold", margin: "20px 0" }}>
-            Aguarde ser chamado
-          </div>
-        </div>
-      </div>
-    );
-  };
-
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-green-50 to-orange-50 flex flex-col items-center justify-center p-4">
-      {/* Print Component - Oculto */}
-      <div style={{ display: "none" }}>
-        <PrintContent />
-      </div>
+      {/* iframe oculto para impressão */}
+      <iframe
+        ref={iframeRef}
+        style={{ display: "none" }}
+        title="Print Receipt"
+      />
 
       {/* Logo EcoTicket */}
       <div className="mb-12">
