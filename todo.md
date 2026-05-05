@@ -106,3 +106,9 @@
 - [x] Corrigir nome "PREFER." no Totem (diminuir fonte se necessário)
 - [x] Refazer painel de administração com layout melhorado
 - [x] Inserir campos para guichês, nomes de atendentes e botão chamar senha
+
+
+## Ajustes Finais 2
+- [x] Remover botões de impressora (conexão/status) do Totem
+- [x] Implementar impressão automática ao clicar em Normal/Preferencial
+- [x] Criar interface para chamar senhas no Admin

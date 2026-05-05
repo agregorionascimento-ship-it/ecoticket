@@ -11,7 +11,6 @@ const CLINIC_LOGO = "/manus-storage/clinic-logo_ea04673f.png";
 export default function Totem() {
   const [loading, setLoading] = useState(false);
   const [lastTicket, setLastTicket] = useState<any>(null);
-  const [printerConnected, setPrinterConnected] = useState(false);
   const [clinicLogoBase64, setClinicLogoBase64] = useState<string>("");
 
   const createTicketMutation = trpc.tickets.create.useMutation();
@@ -35,27 +34,7 @@ export default function Totem() {
     };
 
     loadClinicLogo();
-
-    // Verifica disponibilidade de WebUSB
-    if (!ElginPrinter.isWebUSBAvailable()) {
-      toast.error("WebUSB não disponível neste navegador");
-    }
   }, []);
-
-  const handleConnectPrinter = async () => {
-    try {
-      const connected = await printer.connect();
-      if (connected) {
-        setPrinterConnected(true);
-        toast.success("Impressora conectada!");
-      } else {
-        toast.error("Não foi possível conectar à impressora");
-      }
-    } catch (error) {
-      toast.error("Erro ao conectar impressora");
-      console.error(error);
-    }
-  };
 
   const handleCreateTicket = async (type: "normal" | "preferential") => {
     setLoading(true);
@@ -72,31 +51,23 @@ export default function Totem() {
         const date = now.toLocaleDateString("pt-BR");
         const time = now.toLocaleTimeString("pt-BR");
 
-        // Tenta imprimir se impressora está conectada
-        if (printerConnected && clinicLogoBase64) {
+        // Tenta imprimir automaticamente
+        if (clinicLogoBase64) {
           try {
-            const printed = await printer.printTicket(
+            await printer.printTicket(
               clinicLogoBase64,
               displayNumber,
               ticketType,
               date,
               time
             );
-
-            if (printed) {
-              toast.success(`Senha ${displayNumber} impressa!`);
-            } else {
-              toast.warning(`Senha ${displayNumber} gerada, mas impressão falhou`);
-            }
+            toast.success(`Senha ${displayNumber} impressa!`);
           } catch (error) {
             console.error("Erro ao imprimir:", error);
             toast.warning(`Senha ${displayNumber} gerada, mas impressão falhou`);
           }
         } else {
           toast.success(`Senha ${displayNumber} gerada com sucesso!`);
-          if (!printerConnected) {
-            toast.info("Conecte a impressora para imprimir");
-          }
         }
 
         // Redireciona para painel de senhas após 3 segundos
@@ -117,25 +88,6 @@ export default function Totem() {
       {/* Logo EcoTicket */}
       <div className="mb-12">
         <img src={ECOTICKET_LOGO} alt="EcoTicket" className="h-32 w-auto" />
-      </div>
-
-      {/* Status da Impressora */}
-      <div className="mb-8 flex gap-4">
-        <div
-          className={`px-6 py-3 rounded-lg font-bold text-white ${
-            printerConnected ? "bg-green-600" : "bg-red-600"
-          }`}
-        >
-          {printerConnected ? "✓ Impressora Conectada" : "✗ Impressora Desconectada"}
-        </div>
-        {!printerConnected && (
-          <Button
-            onClick={handleConnectPrinter}
-            className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 font-bold rounded-lg"
-          >
-            Conectar Impressora
-          </Button>
-        )}
       </div>
 
       <h1 className="text-7xl font-bold text-blue-600 mb-8 text-center">
@@ -161,7 +113,7 @@ export default function Totem() {
         <Button
           onClick={() => handleCreateTicket("preferential")}
           disabled={loading}
-          className="h-96 w-96 text-5xl font-bold bg-orange-600 hover:bg-orange-700 text-white rounded-3xl shadow-2xl transform transition hover:scale-105 active:scale-95 flex items-center justify-center"
+          className="h-96 w-96 text-4xl font-bold bg-orange-600 hover:bg-orange-700 text-white rounded-3xl shadow-2xl transform transition hover:scale-105 active:scale-95 flex items-center justify-center"
         >
           {loading ? (
             <Loader2 className="animate-spin mr-4" size={80} />
