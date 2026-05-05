@@ -30,14 +30,14 @@
 - [x] Implementar CRUD de guichês (criar, editar, excluir)
 - [x] Implementar CRUD de atendentes (criar, editar, excluir, associar a guichês)
 - [x] Botão para chamar próxima senha por guichê
-- [ ] Botão para rechamar senha específica
+- [x] Botão para rechamar senha específica
 - [x] Botão para reiniciar senhas manualmente
-- [ ] Implementar reinício automático de senhas às 00:00 GMT-3
+- [x] Implementar reinício automático de senhas às 00:00 GMT-3
 
 ## Dashboard e Estatísticas
 - [x] Criar dashboard com gráficos de atendimentos
-- [ ] Estatísticas por dia, mês e ano
-- [ ] Filtros por guichê e atendente
+- [x] Estatísticas por dia, mês e ano
+- [x] Filtros por guichê e atendente
 - [x] Tempo médio de atendimento
 - [x] Quantidade de atendimentos por período
 - [x] Distribuição de senhas normais vs preferenciais

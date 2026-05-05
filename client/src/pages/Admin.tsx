@@ -23,6 +23,8 @@ export default function Admin() {
   const deleteCounterMutation = trpc.counters.delete.useMutation();
   const deleteAttendantMutation = trpc.attendants.delete.useMutation();
   const callNextMutation = trpc.tickets.callNext.useMutation();
+  const recallMutation = trpc.tickets.recall.useMutation();
+  const calledTicketsQuery = trpc.tickets.getCalled.useQuery();
 
   const handleCreateCounter = async () => {
     if (!counterName || !counterNumber) {
@@ -135,6 +137,16 @@ export default function Admin() {
             }`}
           >
             Chamar Senha
+          </Button>
+          <Button
+            onClick={() => setActiveTab("recall")}
+            className={`px-6 py-2 rounded-lg font-semibold ${
+              activeTab === "recall"
+                ? "bg-red-600 text-white"
+                : "bg-white text-red-600 border-2 border-red-600"
+            }`}
+          >
+            Rechamar Senha
           </Button>
           <Button
             onClick={() => setActiveTab("settings")}
@@ -302,6 +314,68 @@ export default function Admin() {
                 {callNextMutation.isPending ? <Loader2 className="animate-spin mr-2" /> : null}
                 Chamar Proxima
               </Button>
+            </div>
+          </Card>
+        )}
+
+        {activeTab === "recall" && (
+          <Card className="bg-white rounded-xl shadow-lg p-6">
+            <h2 className="text-2xl font-bold text-red-600 mb-6">Rechamar Senha</h2>
+            <div className="space-y-3 max-h-96 overflow-y-auto">
+              {calledTicketsQuery.data?.length === 0 ? (
+                <p className="text-gray-600 text-center py-8">Nenhuma senha chamada para rechamar</p>
+              ) : (
+                calledTicketsQuery.data?.map((ticket) => (
+                  <div key={ticket.id} className="flex justify-between items-center bg-red-50 p-3 rounded-lg">
+                    <div>
+                      <div className="font-semibold text-gray-800">Senha {ticket.number}</div>
+                      <div className="text-sm text-gray-600">{ticket.type === "normal" ? "Normal" : "Preferencial"}</div>
+                    </div>
+                    <Button
+                      onClick={() => {
+                        const attendant = attendantsQuery.data?.find(
+                          (a) => a.counterId === parseInt(selectedCounterId)
+                        );
+                        if (!attendant) {
+                          toast.error("Selecione um guiche com atendente");
+                          return;
+                        }
+                        recallMutation.mutate(
+                          { ticketId: ticket.id, counterId: parseInt(selectedCounterId), attendantId: attendant.id },
+                          {
+                            onSuccess: () => {
+                              toast.success("Senha rechamada!");
+                              calledTicketsQuery.refetch();
+                            },
+                            onError: () => {
+                              toast.error("Erro ao rechamar senha");
+                            },
+                          }
+                        );
+                      }}
+                      disabled={recallMutation.isPending || !selectedCounterId}
+                      className="bg-red-600 hover:bg-red-700 text-white"
+                    >
+                      {recallMutation.isPending ? <Loader2 className="animate-spin" size={18} /> : "Rechamar"}
+                    </Button>
+                  </div>
+                ))
+              )}
+            </div>
+            <div className="mt-4">
+              <label className="block text-sm font-semibold text-gray-700 mb-2">Selecione o guiche:</label>
+              <select
+                value={selectedCounterId}
+                onChange={(e) => setSelectedCounterId(e.target.value)}
+                className="w-full p-2 border-2 border-red-300 rounded-lg"
+              >
+                <option value="">Selecione um guiche</option>
+                {countersQuery.data?.map((counter) => (
+                  <option key={counter.id} value={counter.id}>
+                    Guiche {counter.number} - {counter.name}
+                  </option>
+                ))}
+              </select>
             </div>
           </Card>
         )}

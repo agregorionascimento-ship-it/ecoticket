@@ -177,6 +177,16 @@ export async function getWaitingTickets() {
 }
 
 /**
+ * Obter senhas chamadas (histórico)
+ */
+export async function getCalledTickets() {
+  const db = await getDb();
+  if (!db) return [];
+
+  return db.select().from(tickets).where(eq(tickets.status, "called")).orderBy(desc(tickets.calledAt));
+}
+
+/**
  * Obter senha atual (primeira da fila)
  */
 export async function getCurrentTicket() {
@@ -289,7 +299,7 @@ export async function getCountersWithAttendants() {
 /**
  * Obter estatísticas de atendimentos
  */
-export async function getAttendanceStats(startDate?: Date, endDate?: Date) {
+export async function getAttendanceStats(startDate?: Date, endDate?: Date, counterId?: number, attendantId?: number) {
   const db = await getDb();
   if (!db) return null;
 
@@ -297,9 +307,17 @@ export async function getAttendanceStats(startDate?: Date, endDate?: Date) {
   const end = endDate || new Date(new Date().setHours(23, 59, 59, 999));
 
   const allTickets = await db.select().from(tickets);
-  const filteredTickets = allTickets.filter(
+  let filteredTickets = allTickets.filter(
     t => t.createdAt >= start && t.createdAt <= end
   );
+
+  // Aplicar filtros adicionais
+  if (counterId) {
+    filteredTickets = filteredTickets.filter(t => t.counterId === counterId);
+  }
+  if (attendantId) {
+    filteredTickets = filteredTickets.filter(t => t.attendantId === attendantId);
+  }
 
   const totalTickets = filteredTickets.length;
   const normalTickets = filteredTickets.filter(t => t.type === 'normal').length;
@@ -314,11 +332,35 @@ export async function getAttendanceStats(startDate?: Date, endDate?: Date) {
     ? serviceTimes.reduce((a, b) => a + b, 0) / serviceTimes.length
     : 0;
 
+  // Agrupar por dia
+  const byDay: Record<string, number> = {};
+  filteredTickets.forEach(t => {
+    const day = new Date(t.createdAt).toISOString().split('T')[0];
+    byDay[day] = (byDay[day] || 0) + 1;
+  });
+
+  // Agrupar por mês
+  const byMonth: Record<string, number> = {};
+  filteredTickets.forEach(t => {
+    const month = new Date(t.createdAt).toISOString().slice(0, 7);
+    byMonth[month] = (byMonth[month] || 0) + 1;
+  });
+
+  // Agrupar por ano
+  const byYear: Record<string, number> = {};
+  filteredTickets.forEach(t => {
+    const year = new Date(t.createdAt).getFullYear().toString();
+    byYear[year] = (byYear[year] || 0) + 1;
+  });
+
   return {
     totalTickets,
     normalTickets,
     preferentialTickets,
     servedTickets,
     avgServiceTime: Math.round(avgServiceTime),
+    byDay,
+    byMonth,
+    byYear,
   };
 }

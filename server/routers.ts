@@ -6,7 +6,7 @@ import { z } from "zod";
 import { getDb } from "./db";
 import { eq } from "drizzle-orm";
 import { counters, attendants } from "../drizzle/schema";
-import { createTicket, getWaitingTickets, getCurrentTicket, callNextTicket, recallTicket, serveTicket, resetTickets, getAttendanceStats, getCountersWithAttendants } from "./db";
+import { createTicket, getWaitingTickets, getCurrentTicket, callNextTicket, recallTicket, serveTicket, resetTickets, getAttendanceStats, getCountersWithAttendants, getCalledTickets } from "./db";
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -34,6 +34,9 @@ export const appRouter = router({
     getCurrent: publicProcedure.query(async () => {
       return getCurrentTicket();
     }),
+    getCalled: publicProcedure.query(async () => {
+      return getCalledTickets();
+    }),
     callNext: protectedProcedure
       .input(z.object({ counterId: z.number(), attendantId: z.number() }))
       .mutation(async ({ input }) => {
@@ -53,9 +56,9 @@ export const appRouter = router({
       return resetTickets();
     }),
     getStats: publicProcedure
-      .input(z.object({ startDate: z.date().optional(), endDate: z.date().optional() }).optional())
+      .input(z.object({ startDate: z.date().optional(), endDate: z.date().optional(), counterId: z.number().optional(), attendantId: z.number().optional() }).optional())
       .query(async ({ input }) => {
-        return getAttendanceStats(input?.startDate, input?.endDate);
+        return getAttendanceStats(input?.startDate, input?.endDate, input?.counterId, input?.attendantId);
       }),
   }),
 
