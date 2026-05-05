@@ -13,13 +13,12 @@ import Dashboard from "./pages/Dashboard";
 function Router() {
   return (
     <Switch>
-      <Route path={"/ "} component={Home} />
       <Route path="/" component={Home} />
-      <Route path={"/totem"} component={Totem} />
-      <Route path={"/painel-chamada"} component={CallPanel} />
-      <Route path={"/admin"} component={Admin} />
-      <Route path={"/dashboard"} component={Dashboard} />
-      <Route path={"/404"} component={NotFound} />
+      <Route path="/totem" component={Totem} />
+      <Route path="/painel-chamada" component={CallPanel} />
+      <Route path="/admin" component={Admin} />
+      <Route path="/dashboard" component={Dashboard} />
+      <Route path="/404" component={NotFound} />
       <Route component={NotFound} />
     </Switch>
   );

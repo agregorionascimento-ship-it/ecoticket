@@ -60,3 +60,14 @@
 - [x] Validar paleta de cores e identidade visual
 - [x] Corrigir bugs e otimizar performance
 - [x] Documentar o sistema
+
+
+## Ajustes Solicitados
+- [x] Abrir todas as telas em nova janela (Totem, Painel, Admin)
+- [x] Mover Dashboard para dentro da tela de Administração
+- [x] Aumentar tamanho dos botões Normal/Preferencial no Totem
+- [x] Aumentar tamanho das fontes no Totem
+- [x] Abrir caixa de diálogo de impressão para visualizar comprovantes
+- [x] Implementar formato de senhas: N001, P001 (com prefixo)
+- [ ] Implementar regra 3:1 (3 normais + 1 preferencial na sequência)
+- [x] Adicionar logo EcoTicket em todas as telas abertas

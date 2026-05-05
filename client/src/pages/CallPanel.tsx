@@ -54,7 +54,9 @@ export default function CallPanel() {
             {currentTicket ? (
               <div className="text-center">
                 <div className="text-gray-600 text-xl mb-4">Atendendo:</div>
-                <div className="text-9xl font-bold text-blue-600 mb-6">{currentTicket.number}</div>
+                <div className="text-9xl font-bold text-blue-600 mb-6">
+                  {currentTicket.displayNumber || `${currentTicket.type === "normal" ? "N" : "P"}${String(currentTicket.number).padStart(3, "0")}`}
+                </div>
                 <div className="text-3xl font-semibold text-gray-700 mb-4">
                   {currentTicket.type === "normal" ? "NORMAL" : "PREFERENCIAL"}
                 </div>
@@ -82,7 +84,9 @@ export default function CallPanel() {
                   key={ticket.id}
                   className="bg-gradient-to-r from-green-50 to-green-100 p-3 rounded-lg border-l-4 border-green-500"
                 >
-                  <div className="text-2xl font-bold text-green-600">{ticket.number}</div>
+                  <div className="text-2xl font-bold text-green-600">
+                    {ticket.displayNumber || `${ticket.type === "normal" ? "N" : "P"}${String(ticket.number).padStart(3, "0")}`}
+                  </div>
                   <Badge className={ticket.type === "normal" ? "bg-blue-500" : "bg-orange-500"}>
                     {ticket.type === "normal" ? "Normal" : "Preferencial"}
                   </Badge>

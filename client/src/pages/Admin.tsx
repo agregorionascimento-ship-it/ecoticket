@@ -102,9 +102,10 @@ export default function Admin() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-green-50 to-orange-50 p-8">
       <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-8">
-          <img src={ECOTICKET_LOGO} alt="EcoTicket" className="h-16 mx-auto mb-4" />
-          <h1 className="text-3xl font-bold text-blue-600">Administracao</h1>
+        {/* Logo EcoTicket */}
+        <div className="mb-8 flex items-center gap-4">
+          <img src={ECOTICKET_LOGO} alt="EcoTicket" className="h-16 w-auto" />
+          <h1 className="text-3xl font-bold text-blue-600">EcoTicket - Administração</h1>
         </div>
 
         <div className="flex gap-4 mb-8">
@@ -147,6 +148,16 @@ export default function Admin() {
             }`}
           >
             Rechamar Senha
+          </Button>
+          <Button
+            onClick={() => setActiveTab("dashboard")}
+            className={`px-6 py-2 rounded-lg font-semibold ${
+              activeTab === "dashboard"
+                ? "bg-purple-600 text-white"
+                : "bg-white text-purple-600 border-2 border-purple-600"
+            }`}
+          >
+            Dashboard
           </Button>
           <Button
             onClick={() => setActiveTab("settings")}
@@ -377,6 +388,31 @@ export default function Admin() {
                 ))}
               </select>
             </div>
+          </Card>
+        )}
+
+        {activeTab === "dashboard" && (
+          <Card className="bg-white rounded-xl shadow-lg p-6 w-full">
+            <h2 className="text-2xl font-bold text-purple-600 mb-6">Dashboard de Estatísticas</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="bg-blue-50 p-4 rounded-lg">
+                <p className="text-gray-600 text-sm">Total de Senhas</p>
+                <p className="text-3xl font-bold text-blue-600">--</p>
+              </div>
+              <div className="bg-green-50 p-4 rounded-lg">
+                <p className="text-gray-600 text-sm">Senhas Normais</p>
+                <p className="text-3xl font-bold text-green-600">--</p>
+              </div>
+              <div className="bg-orange-50 p-4 rounded-lg">
+                <p className="text-gray-600 text-sm">Senhas Preferenciais</p>
+                <p className="text-3xl font-bold text-orange-600">--</p>
+              </div>
+              <div className="bg-purple-50 p-4 rounded-lg">
+                <p className="text-gray-600 text-sm">Tempo Médio (s)</p>
+                <p className="text-3xl font-bold text-purple-600">--</p>
+              </div>
+            </div>
+            <p className="text-sm text-gray-600 mt-6 text-center">Dashboard completo disponível em tela separada</p>
           </Card>
         )}
 

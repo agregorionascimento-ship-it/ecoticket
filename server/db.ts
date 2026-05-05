@@ -1,4 +1,4 @@
-import { eq, desc, sql } from "drizzle-orm";
+import { eq, desc } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/mysql2";
 import { InsertUser, users, counters, attendants, tickets, calls, systemConfig } from "../drizzle/schema";
 import { ENV } from './_core/env';
@@ -141,18 +141,37 @@ export async function resetTickets() {
 }
 
 /**
- * Criar nova senha
+ * Criar nova senha com regra 3:1 (3 normais + 1 preferencial)
  */
 export async function createTicket(type: "normal" | "preferential") {
   const db = await getDb();
   if (!db) return null;
 
+  // Verificar regra 3:1 (3 normais + 1 preferencial)
+  let finalType = type;
+  if (type === "normal") {
+    // Obter as últimas 3 senhas criadas
+    const lastThree = await db
+      .select()
+      .from(tickets)
+      .orderBy(desc(tickets.createdAt))
+      .limit(3);
+
+    // Se as últimas 3 senhas são normais, a próxima deve ser preferencial
+    if (lastThree.length === 3 && lastThree.every(t => t.type === "normal")) {
+      finalType = "preferential";
+    }
+  }
+
   const number = await getNextTicketNumber();
   if (!number) return null;
 
+  const prefix = finalType === "normal" ? "N" : "P";
+  const formattedNumber = `${prefix}${String(number).padStart(3, "0")}`;
+
   await db.insert(tickets).values({
     number,
-    type,
+    type: finalType,
     status: "waiting",
   });
 
@@ -163,7 +182,14 @@ export async function createTicket(type: "normal" | "preferential") {
     .where(eq(tickets.number, number))
     .limit(1);
 
-  return created.length > 0 ? created[0] : null;
+  if (created.length > 0) {
+    return {
+      ...created[0],
+      displayNumber: formattedNumber,
+    };
+  }
+
+  return null;
 }
 
 /**
