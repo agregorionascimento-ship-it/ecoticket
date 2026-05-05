@@ -73,14 +73,6 @@ export default function Totem() {
               max-width: 100%; 
               height: auto; 
             }
-            .ecoticket-logo {
-              width: 50mm;
-              margin: 10px auto;
-            }
-            .ecoticket-logo img {
-              max-width: 100%;
-              height: auto;
-            }
             .ticket-number { 
               font-size: 56px; 
               font-weight: bold; 
@@ -121,9 +113,6 @@ export default function Totem() {
               <img src="${CLINIC_LOGO}" alt="Clínica">
             </div>
             <div class="divider"></div>
-            <div class="ecoticket-logo">
-              <img src="${ECOTICKET_LOGO}" alt="EcoTicket">
-            </div>
             <div class="ticket-number">${displayNumber}</div>
             <div class="ticket-type">${ticketType}</div>
             <div class="divider"></div>
@@ -154,24 +143,24 @@ export default function Totem() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-green-50 to-orange-50 flex flex-col items-center justify-center p-8">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-green-50 to-orange-50 flex flex-col items-center justify-center p-4">
       {/* Logo EcoTicket */}
-      <div className="mb-8">
-        <img src={ECOTICKET_LOGO} alt="EcoTicket" className="h-24 w-auto" />
+      <div className="mb-12">
+        <img src={ECOTICKET_LOGO} alt="EcoTicket" className="h-28 w-auto" />
       </div>
 
-      <h1 className="text-5xl font-bold text-blue-600 mb-4">Sistema de Autoatendimento</h1>
-      <p className="text-3xl text-gray-700 mb-16">Selecione o tipo de senha</p>
+      <h1 className="text-6xl font-bold text-blue-600 mb-6 text-center">Sistema de Autoatendimento</h1>
+      <p className="text-4xl text-gray-700 mb-20 text-center">Selecione o tipo de senha</p>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-12 w-full max-w-2xl">
+      <div className="flex gap-8 w-full max-w-4xl justify-center flex-wrap">
         {/* Botão Normal */}
         <Button
           onClick={() => handleCreateTicket("normal")}
           disabled={loading}
-          className="h-64 text-6xl font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-3xl shadow-2xl transform transition hover:scale-105 active:scale-95"
+          className="h-80 w-80 text-5xl font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-3xl shadow-2xl transform transition hover:scale-105 active:scale-95 flex items-center justify-center"
         >
           {loading ? (
-            <Loader2 className="animate-spin mr-4" size={80} />
+            <Loader2 className="animate-spin mr-4" size={60} />
           ) : (
             <span>NORMAL</span>
           )}
@@ -181,10 +170,10 @@ export default function Totem() {
         <Button
           onClick={() => handleCreateTicket("preferential")}
           disabled={loading}
-          className="h-64 text-6xl font-bold bg-orange-600 hover:bg-orange-700 text-white rounded-3xl shadow-2xl transform transition hover:scale-105 active:scale-95"
+          className="h-80 w-80 text-5xl font-bold bg-orange-600 hover:bg-orange-700 text-white rounded-3xl shadow-2xl transform transition hover:scale-105 active:scale-95 flex items-center justify-center"
         >
           {loading ? (
-            <Loader2 className="animate-spin mr-4" size={80} />
+            <Loader2 className="animate-spin mr-4" size={60} />
           ) : (
             <span>PREFERENCIAL</span>
           )}
@@ -193,12 +182,12 @@ export default function Totem() {
 
       {/* Última senha gerada */}
       {lastTicket && (
-        <div className="mt-16 p-8 bg-white rounded-2xl shadow-lg border-4 border-green-500">
-          <p className="text-2xl text-gray-700 mb-4">Última senha gerada:</p>
-          <div className="text-5xl font-bold text-blue-600">
+        <div className="mt-20 p-12 bg-white rounded-2xl shadow-lg border-4 border-green-500">
+          <p className="text-3xl text-gray-700 mb-6">Última senha gerada:</p>
+          <div className="text-7xl font-bold text-blue-600">
             {lastTicket.displayNumber || `${lastTicket.type === "normal" ? "N" : "P"}${String(lastTicket.number).padStart(3, "0")}`}
           </div>
-          <p className="text-xl text-orange-600 mt-4 font-semibold">
+          <p className="text-3xl text-orange-600 mt-6 font-semibold">
             {lastTicket.type === "normal" ? "NORMAL" : "PREFERENCIAL"}
           </p>
         </div>

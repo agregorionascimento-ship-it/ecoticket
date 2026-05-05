@@ -226,7 +226,29 @@ export async function getCurrentTicket() {
     .orderBy(desc(tickets.calledAt))
     .limit(1);
 
-  return result.length > 0 ? result[0] : null;
+  if (result.length === 0) return null;
+
+  const ticket = result[0];
+  let attendantName = "Atendente";
+
+  if (ticket.attendantId) {
+    const attendantResult = await db
+      .select()
+      .from(attendants)
+      .where(eq(attendants.id, ticket.attendantId))
+      .limit(1);
+    if (attendantResult.length > 0) {
+      attendantName = attendantResult[0].name;
+    }
+  }
+
+  const displayNumber = `${ticket.type === "normal" ? "N" : "P"}${String(ticket.number).padStart(3, "0")}`;
+
+  return {
+    ...ticket,
+    attendantName,
+    displayNumber,
+  };
 }
 
 /**
@@ -267,7 +289,21 @@ export async function callNextTicket(counterId: number, attendantId: number) {
     calledAt: new Date(),
   });
 
-  return ticket;
+  // Obter nome do atendente
+  const attendantResult = await db
+    .select()
+    .from(attendants)
+    .where(eq(attendants.id, attendantId))
+    .limit(1);
+
+  const attendantName = attendantResult.length > 0 ? attendantResult[0].name : "Atendente";
+  const displayNumber = `${ticket.type === "normal" ? "N" : "P"}${String(ticket.number).padStart(3, "0")}`;
+
+  return {
+    ...ticket,
+    attendantName,
+    displayNumber,
+  };
 }
 
 /**

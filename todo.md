@@ -69,5 +69,18 @@
 - [x] Aumentar tamanho das fontes no Totem
 - [x] Abrir caixa de diálogo de impressão para visualizar comprovantes
 - [x] Implementar formato de senhas: N001, P001 (com prefixo)
-- [ ] Implementar regra 3:1 (3 normais + 1 preferencial na sequência)
+- [x] Implementar regra 3:1 (3 normais + 1 preferencial na sequência)
 - [x] Adicionar logo EcoTicket em todas as telas abertas
+
+
+## Ajustes Adicionais
+- [x] Remover logo EcoTicket da impressão (manter apenas EcoClinic)
+- [x] Ajustar proporção dos botões Normal/Preferencial - nome dentro do botão
+- [x] Corrigir posicionamento do botão Preferencial
+- [x] Corrigir loop de carregamento no Painel de Chamada
+- [x] Adicionar campo de senhas já chamadas no Painel de Chamada
+- [x] Reorganizar Admin em uma única tela com layout melhorado
+- [x] Implementar campo para criar guichês com nome pré-preenchido
+- [x] Implementar campo para adicionar atendentes por guichê
+- [x] Implementar botão de chamar senha por guichê
+- [ ] Exibir nome do atendente que chamou a senha no Painel de Chamada
