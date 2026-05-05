@@ -10,7 +10,7 @@ const CLINIC_LOGO = "/manus-storage/clinic-logo_ea04673f.png";
 export default function Totem() {
   const [loading, setLoading] = useState(false);
   const [clinicLogoBase64, setClinicLogoBase64] = useState<string>("");
-  const iframeRef = useRef<HTMLIFrameElement>(null);
+  const printWindowRef = useRef<Window | null>(null);
 
   const createTicketMutation = trpc.tickets.create.useMutation();
 
@@ -35,10 +35,10 @@ export default function Totem() {
   }, []);
 
   const printReceipt = (displayNumber: string, date: string, time: string) => {
-    if (!iframeRef.current || !clinicLogoBase64) return;
-
-    const iframeDoc = iframeRef.current.contentDocument || iframeRef.current.contentWindow?.document;
-    if (!iframeDoc) return;
+    if (!clinicLogoBase64) {
+      toast.error("Logo da clínica não carregada");
+      return;
+    }
 
     const htmlContent = `
       <!DOCTYPE html>
@@ -87,6 +87,15 @@ export default function Totem() {
             font-weight: bold;
             margin: 20px 0;
           }
+          @media print {
+            body {
+              margin: 0;
+              padding: 0;
+            }
+            .container {
+              padding: 5mm;
+            }
+          }
         </style>
       </head>
       <body>
@@ -104,17 +113,24 @@ export default function Totem() {
       </html>
     `;
 
-    iframeDoc.open();
-    iframeDoc.write(htmlContent);
-    iframeDoc.close();
+    // Abre nova janela com o conteúdo
+    printWindowRef.current = window.open("", "", "width=400,height=600");
+    if (printWindowRef.current) {
+      printWindowRef.current.document.write(htmlContent);
+      printWindowRef.current.document.close();
 
-    setTimeout(() => {
-      iframeRef.current?.contentWindow?.print();
-      // Após imprimir, redireciona para painel
+      // Aguarda o carregamento da página
       setTimeout(() => {
-        window.location.href = "/call-panel";
-      }, 1000);
-    }, 500);
+        printWindowRef.current?.print();
+        
+        // Fecha a janela após 2 segundos
+        setTimeout(() => {
+          printWindowRef.current?.close();
+          // Redireciona para painel
+          window.location.href = "/call-panel";
+        }, 2000);
+      }, 500);
+    }
   };
 
   const handleCreateTicket = async (type: "normal" | "preferential") => {
@@ -144,13 +160,6 @@ export default function Totem() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-green-50 to-orange-50 flex flex-col items-center justify-center p-4">
-      {/* iframe oculto para impressão */}
-      <iframe
-        ref={iframeRef}
-        style={{ display: "none" }}
-        title="Print Receipt"
-      />
-
       {/* Logo EcoTicket */}
       <div className="mb-12">
         <img src={ECOTICKET_LOGO} alt="EcoTicket" className="h-32 w-auto" />
