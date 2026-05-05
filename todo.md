@@ -118,3 +118,9 @@
 - [x] Criar seção separada no Admin para chamar senhas
 - [x] Botão grande e destacado "Chamar Próxima Senha" por guichê
 - [x] Exibição clara de qual senha foi chamada
+
+
+## Ajuste - Impressão
+- [x] Remover exibição de última senha na tela do Totem
+- [x] Abrir caixa de diálogo de impressão automaticamente
+- [x] Imprimir automaticamente sem deixar a ficha visível na tela
