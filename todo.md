@@ -83,4 +83,13 @@
 - [x] Implementar campo para criar guichês com nome pré-preenchido
 - [x] Implementar campo para adicionar atendentes por guichê
 - [x] Implementar botão de chamar senha por guichê
-- [ ] Exibir nome do atendente que chamou a senha no Painel de Chamada
+- [x] Exibir nome do atendente que chamou a senha no Painel de Chamada
+
+
+## Novos Ajustes
+- [x] Impressão automática ao gerar senha (sem caixa de diálogo)
+- [x] Voltar para painel de senhas após imprimir
+- [x] Aumentar botões do totem ainda mais (acessibilidade)
+- [x] Ajustar nome "PREFERENCIAL" para caber no botão
+- [x] Redesenhar Admin com nova interface para criar guichês e atendentes
+- [x] Botão de chamar senha para exibir no painel de chamada

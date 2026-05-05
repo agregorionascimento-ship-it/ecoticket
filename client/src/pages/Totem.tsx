@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
@@ -20,9 +20,15 @@ export default function Totem() {
       setLastTicket(ticket);
 
       if (ticket) {
-        await printTicket(ticket);
+        // Imprimir automaticamente
+        await printTicketAutomatically(ticket);
         const displayNumber = ticket.displayNumber || `${type === "normal" ? "N" : "P"}${String(ticket.number).padStart(3, "0")}`;
         toast.success(`Senha ${displayNumber} gerada com sucesso!`);
+        
+        // Redirecionar para painel de senhas após 3 segundos
+        setTimeout(() => {
+          window.location.href = "/call-panel";
+        }, 3000);
       }
     } catch (error) {
       toast.error("Erro ao gerar senha");
@@ -32,7 +38,7 @@ export default function Totem() {
     }
   };
 
-  const printTicket = async (ticket: any) => {
+  const printTicketAutomatically = async (ticket: any) => {
     try {
       const displayNumber = ticket.displayNumber || `${ticket.type === "normal" ? "N" : "P"}${String(ticket.number).padStart(3, "0")}`;
       const ticketType = ticket.type === "normal" ? "NORMAL" : "PREFERENCIAL";
@@ -40,13 +46,7 @@ export default function Totem() {
       const date = now.toLocaleDateString("pt-BR");
       const time = now.toLocaleTimeString("pt-BR");
 
-      // Abrir caixa de diálogo de impressão
-      const printWindow = window.open("", "_blank");
-      if (!printWindow) {
-        toast.error("Não foi possível abrir a caixa de impressão");
-        return;
-      }
-
+      // Criar conteúdo da impressão
       const printContent = `
         <!DOCTYPE html>
         <html>
@@ -125,17 +125,25 @@ export default function Totem() {
               <p style="margin-top: 10px;">EcoTicket</p>
             </div>
           </div>
+          <script>
+            window.print();
+            window.onafterprint = function() {
+              window.close();
+            };
+          </script>
         </body>
         </html>
       `;
 
+      // Abrir janela de impressão
+      const printWindow = window.open("", "_blank");
+      if (!printWindow) {
+        toast.error("Não foi possível abrir a impressora");
+        return;
+      }
+
       printWindow.document.write(printContent);
       printWindow.document.close();
-      
-      // Aguardar o carregamento e abrir diálogo de impressão
-      printWindow.onload = () => {
-        printWindow.print();
-      };
     } catch (error) {
       console.error("Erro ao imprimir:", error);
       toast.error("Erro ao imprimir comprovante");
@@ -146,21 +154,21 @@ export default function Totem() {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-green-50 to-orange-50 flex flex-col items-center justify-center p-4">
       {/* Logo EcoTicket */}
       <div className="mb-12">
-        <img src={ECOTICKET_LOGO} alt="EcoTicket" className="h-28 w-auto" />
+        <img src={ECOTICKET_LOGO} alt="EcoTicket" className="h-32 w-auto" />
       </div>
 
-      <h1 className="text-6xl font-bold text-blue-600 mb-6 text-center">Sistema de Autoatendimento</h1>
-      <p className="text-4xl text-gray-700 mb-20 text-center">Selecione o tipo de senha</p>
+      <h1 className="text-7xl font-bold text-blue-600 mb-8 text-center">Sistema de Autoatendimento</h1>
+      <p className="text-5xl text-gray-700 mb-24 text-center">Selecione o tipo de senha</p>
 
-      <div className="flex gap-8 w-full max-w-4xl justify-center flex-wrap">
+      <div className="flex gap-12 w-full max-w-6xl justify-center flex-wrap">
         {/* Botão Normal */}
         <Button
           onClick={() => handleCreateTicket("normal")}
           disabled={loading}
-          className="h-80 w-80 text-5xl font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-3xl shadow-2xl transform transition hover:scale-105 active:scale-95 flex items-center justify-center"
+          className="h-96 w-96 text-6xl font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-3xl shadow-2xl transform transition hover:scale-105 active:scale-95 flex items-center justify-center"
         >
           {loading ? (
-            <Loader2 className="animate-spin mr-4" size={60} />
+            <Loader2 className="animate-spin mr-4" size={80} />
           ) : (
             <span>NORMAL</span>
           )}
@@ -170,24 +178,24 @@ export default function Totem() {
         <Button
           onClick={() => handleCreateTicket("preferential")}
           disabled={loading}
-          className="h-80 w-80 text-5xl font-bold bg-orange-600 hover:bg-orange-700 text-white rounded-3xl shadow-2xl transform transition hover:scale-105 active:scale-95 flex items-center justify-center"
+          className="h-96 w-96 text-5xl font-bold bg-orange-600 hover:bg-orange-700 text-white rounded-3xl shadow-2xl transform transition hover:scale-105 active:scale-95 flex items-center justify-center"
         >
           {loading ? (
-            <Loader2 className="animate-spin mr-4" size={60} />
+            <Loader2 className="animate-spin mr-4" size={80} />
           ) : (
-            <span>PREFERENCIAL</span>
+            <span>PREFER.</span>
           )}
         </Button>
       </div>
 
       {/* Última senha gerada */}
       {lastTicket && (
-        <div className="mt-20 p-12 bg-white rounded-2xl shadow-lg border-4 border-green-500">
-          <p className="text-3xl text-gray-700 mb-6">Última senha gerada:</p>
-          <div className="text-7xl font-bold text-blue-600">
+        <div className="mt-24 p-16 bg-white rounded-2xl shadow-lg border-4 border-green-500">
+          <p className="text-4xl text-gray-700 mb-8">Última senha gerada:</p>
+          <div className="text-8xl font-bold text-blue-600">
             {lastTicket.displayNumber || `${lastTicket.type === "normal" ? "N" : "P"}${String(lastTicket.number).padStart(3, "0")}`}
           </div>
-          <p className="text-3xl text-orange-600 mt-6 font-semibold">
+          <p className="text-4xl text-orange-600 mt-8 font-semibold">
             {lastTicket.type === "normal" ? "NORMAL" : "PREFERENCIAL"}
           </p>
         </div>
