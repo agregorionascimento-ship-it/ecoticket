@@ -3,7 +3,6 @@ import { Card } from "@/components/ui/card";
 import { Ticket, BarChart3, Settings } from "lucide-react";
 
 const ECOTICKET_LOGO = "/manus-storage/ecoticket-logo_1b230751.jpeg";
-const CLINIC_LOGO = "/manus-storage/clinic-logo_ea04673f.png";
 
 export default function Home() {
   const openInNewWindow = (path: string) => {
@@ -35,9 +34,8 @@ export default function Home() {
   ];
 
   return (
-    <div className="min-h-screen bg-white flex flex-col">
-      {/* Header */}
-      <div className="bg-white border-b border-gray-200">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-green-50 to-orange-50">
+      <div className="bg-white shadow-lg">
         <div className="max-w-7xl mx-auto px-8 py-6 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <img src={ECOTICKET_LOGO} alt="EcoTicket" className="h-12" />
@@ -47,42 +45,59 @@ export default function Home() {
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="flex-1 flex items-center justify-center px-8 py-16">
-        <div className="flex items-center justify-between gap-16 max-w-6xl w-full">
-          {/* Logo EcoClinic no Meio */}
-          <div className="flex-1 flex justify-center">
-            <img src={CLINIC_LOGO} alt="EcoClinic" className="h-64 w-auto" />
-          </div>
+      <div className="max-w-7xl mx-auto px-8 py-16">
+        <div className="text-center mb-12">
+          <h2 className="text-4xl font-bold text-gray-800 mb-4">Bem-vindo ao EcoTicket</h2>
+        </div>
 
-          {/* Cards de Funcionalidades */}
-          <div className="flex-1 grid grid-cols-1 gap-6">
-            {features.map((feature) => {
-              const Icon = feature.icon;
-              return (
-                <Card
-                  key={feature.path}
-                  className="bg-white rounded-xl shadow-lg hover:shadow-2xl transition-all cursor-pointer overflow-hidden border border-gray-200"
-                  onClick={() => openInNewWindow(feature.path)}
-                >
-                  <div className={`${feature.color} h-20 flex items-center justify-center`}>
-                    <Icon size={48} className="text-white" />
-                  </div>
-                  <div className="p-6">
-                    <h3 className="text-xl font-bold text-gray-800 mb-2">{feature.title}</h3>
-                    <p className="text-gray-600 text-sm mb-4">{feature.description}</p>
-                    <Button className={`w-full ${feature.color} hover:opacity-90 text-white py-2 text-base`}>
-                      Abrir em Nova Janela
-                    </Button>
-                  </div>
-                </Card>
-              );
-            })}
-          </div>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+          {features.map((feature) => {
+            const Icon = feature.icon;
+            return (
+              <Card
+                key={feature.path}
+                className="bg-white rounded-xl shadow-lg hover:shadow-2xl transition-all cursor-pointer overflow-hidden"
+                onClick={() => openInNewWindow(feature.path)}
+              >
+                <div className={`${feature.color} h-32 flex items-center justify-center`}>
+                  <Icon size={64} className="text-white" />
+                </div>
+                <div className="p-6">
+                  <h3 className="text-2xl font-bold text-gray-800 mb-2">{feature.title}</h3>
+                  <p className="text-gray-600 text-base mb-6">{feature.description}</p>
+                  <Button className={`w-full ${feature.color} hover:opacity-90 text-white py-3 text-lg`}>
+                    Abrir em Nova Janela
+                  </Button>
+                </div>
+              </Card>
+            );
+          })}
+        </div>
 
-          {/* Logo EcoTicket no Lado Direito */}
-          <div className="flex-1 flex justify-center">
-            <img src={ECOTICKET_LOGO} alt="EcoTicket" className="h-64 w-auto" />
+
+
+        <div className="mt-16 bg-gradient-to-r from-blue-600 to-green-600 rounded-xl shadow-lg p-12 text-white text-center">
+          <h3 className="text-3xl font-bold mb-4">Pronto para começar?</h3>
+          <p className="text-lg mb-8">Selecione uma das opções acima para abrir o módulo em uma nova janela</p>
+          <div className="flex gap-4 justify-center">
+            <Button 
+              onClick={() => openInNewWindow("/totem")}
+              className="bg-white text-blue-600 hover:bg-gray-100 px-8 py-3 text-lg font-bold"
+            >
+              Abrir Totem
+            </Button>
+            <Button 
+              onClick={() => openInNewWindow("/painel-chamada")}
+              className="bg-white text-green-600 hover:bg-gray-100 px-8 py-3 text-lg font-bold"
+            >
+              Abrir Painel
+            </Button>
+            <Button 
+              onClick={() => openInNewWindow("/admin")}
+              className="bg-white text-orange-600 hover:bg-gray-100 px-8 py-3 text-lg font-bold"
+            >
+              Abrir Admin
+            </Button>
           </div>
         </div>
       </div>
