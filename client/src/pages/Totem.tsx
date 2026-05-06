@@ -261,6 +261,11 @@ export default function Totem() {
 
   return (
     <div ref={containerRef} className="min-h-screen bg-white flex flex-col items-center justify-center p-4 relative">
+      {/* Logo EcoTicket no Canto Superior Esquerdo */}
+      <div className="absolute top-4 left-4">
+        <img src={ECOTICKET_LOGO} alt="EcoTicket" className="h-16 w-auto" />
+      </div>
+
       {/* Botão de Tela Cheia */}
       <button
         onClick={toggleFullscreen}
@@ -312,11 +317,6 @@ export default function Totem() {
             "PREFERENCIAL"
           )}
         </Button>
-
-        {/* Logo EcoTicket no Lado Direito */}
-        <div className="flex justify-center">
-          <img src={ECOTICKET_LOGO} alt="EcoTicket" className="h-80 w-auto" />
-        </div>
       </div>
     </div>
   );
