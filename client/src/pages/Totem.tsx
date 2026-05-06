@@ -121,23 +121,29 @@ export default function Totem() {
       </html>
     `;
 
-    // Abre nova janela com o conteúdo
-    printWindowRef.current = window.open("", "", "width=400,height=600");
-    if (printWindowRef.current) {
-      printWindowRef.current.document.write(htmlContent);
-      printWindowRef.current.document.close();
+    try {
+      // Abre nova janela com o conteúdo
+      printWindowRef.current = window.open("", "", "width=400,height=600");
+      if (printWindowRef.current) {
+        printWindowRef.current.document.write(htmlContent);
+        printWindowRef.current.document.close();
 
-      // Aguarda o carregamento da página
-      setTimeout(() => {
-        printWindowRef.current?.print();
-      }, 500);
-      
-      // Fecha a janela de impressão após 3 segundos
-      setTimeout(() => {
-        if (printWindowRef.current && !printWindowRef.current.closed) {
-          printWindowRef.current.close();
-        }
-      }, 3000);
+        // Aguarda o carregamento e imprime
+        printWindowRef.current.onload = () => {
+          printWindowRef.current?.print();
+        };
+
+        // Fecha a janela após 2 segundos
+        setTimeout(() => {
+          if (printWindowRef.current && !printWindowRef.current.closed) {
+            printWindowRef.current.close();
+          }
+          setLoading(false);
+        }, 2000);
+      }
+    } catch (error) {
+      console.error("Erro ao imprimir:", error);
+      setLoading(false);
     }
   };
 
@@ -158,6 +164,8 @@ export default function Totem() {
         
         // Imprime o recibo
         printReceipt(displayNumber, date, time);
+      } else {
+        setLoading(false);
       }
     } catch (error) {
       toast.error("Erro ao gerar senha");
