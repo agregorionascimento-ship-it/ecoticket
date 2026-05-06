@@ -128,7 +128,7 @@ export const appRouter = router({
         await db.update(attendants).set(updates).where(eq(attendants.id, input.id));
         return true;
       }),
-    delete: protectedProcedure
+    delete: publicProcedure
       .input(z.object({ id: z.number() }))
       .mutation(async ({ input }) => {
         const db = await getDb();
