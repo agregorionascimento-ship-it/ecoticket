@@ -130,15 +130,14 @@ export default function Totem() {
       // Aguarda o carregamento da página
       setTimeout(() => {
         printWindowRef.current?.print();
-        
-        // Monitora quando a impressão é cancelada ou concluída
-        const checkPrintStatus = setInterval(() => {
-          if (printWindowRef.current?.closed) {
-            clearInterval(checkPrintStatus);
-            // Mantém na página do totem (não redireciona)
-          }
-        }, 100);
       }, 500);
+      
+      // Fecha a janela de impressão após 3 segundos
+      setTimeout(() => {
+        if (printWindowRef.current && !printWindowRef.current.closed) {
+          printWindowRef.current.close();
+        }
+      }, 3000);
     }
   };
 
