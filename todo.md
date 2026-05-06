@@ -124,3 +124,9 @@
 - [x] Remover exibição de última senha na tela do Totem
 - [x] Abrir caixa de diálogo de impressão automaticamente
 - [x] Imprimir automaticamente sem deixar a ficha visível na tela
+
+
+## Modo Tela Cheia
+- [x] Implementar botão para ativar tela cheia no Totem
+- [x] Implementar botão para ativar tela cheia no Painel de Chamada
+- [x] Adicionar tecla ESC para sair do modo tela cheia

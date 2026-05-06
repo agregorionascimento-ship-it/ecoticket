@@ -2,7 +2,7 @@ import { useState, useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+import { Loader2, Maximize2, Minimize2 } from "lucide-react";
 
 const ECOTICKET_LOGO = "/manus-storage/ecoticket-logo_1b230751.jpeg";
 const CLINIC_LOGO = "/manus-storage/clinic-logo_ea04673f.png";
@@ -10,9 +10,11 @@ const CLINIC_LOGO = "/manus-storage/clinic-logo_ea04673f.png";
 export default function Totem() {
   const [loading, setLoading] = useState(false);
   const [clinicLogoBase64, setClinicLogoBase64] = useState<string>("");
+  const [isFullscreen, setIsFullscreen] = useState(false);
   const printWindowRef = useRef<Window | null>(null);
   const timeoutRef = useRef<NodeJS.Timeout | null>(null);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
 
   const createTicketMutation = trpc.tickets.create.useMutation();
 
@@ -35,12 +37,64 @@ export default function Totem() {
 
     loadClinicLogo();
 
+    // Listener para ESC sair do fullscreen
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape" && isFullscreen) {
+        exitFullscreen();
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
     // Cleanup
     return () => {
+      window.removeEventListener("keydown", handleKeyDown);
       if (timeoutRef.current) clearTimeout(timeoutRef.current);
       if (intervalRef.current) clearInterval(intervalRef.current);
     };
+  }, [isFullscreen]);
+
+  // Monitora mudanças de fullscreen
+  useEffect(() => {
+    const handleFullscreenChange = () => {
+      setIsFullscreen(!!document.fullscreenElement || !!(document as any).webkitFullscreenElement);
+    };
+
+    document.addEventListener("fullscreenchange", handleFullscreenChange);
+    document.addEventListener("webkitfullscreenchange", handleFullscreenChange);
+
+    return () => {
+      document.removeEventListener("fullscreenchange", handleFullscreenChange);
+      document.removeEventListener("webkitfullscreenchange", handleFullscreenChange);
+    };
   }, []);
+
+  const toggleFullscreen = async () => {
+    try {
+      if (!isFullscreen && containerRef.current) {
+        if (containerRef.current.requestFullscreen) {
+          await containerRef.current.requestFullscreen();
+          setIsFullscreen(true);
+        } else if ((containerRef.current as any).webkitRequestFullscreen) {
+          await (containerRef.current as any).webkitRequestFullscreen();
+          setIsFullscreen(true);
+        }
+      } else {
+        exitFullscreen();
+      }
+    } catch (error) {
+      console.error("Erro ao ativar tela cheia:", error);
+    }
+  };
+
+  const exitFullscreen = () => {
+    if (document.fullscreenElement) {
+      document.exitFullscreen();
+    } else if ((document as any).webkitFullscreenElement) {
+      (document as any).webkitExitFullscreen();
+    }
+    setIsFullscreen(false);
+  };
 
   const printReceipt = (displayNumber: string, date: string, time: string) => {
     if (!clinicLogoBase64) {
@@ -206,7 +260,16 @@ export default function Totem() {
   };
 
   return (
-    <div className="min-h-screen bg-white flex flex-col items-center justify-center p-4">
+    <div ref={containerRef} className="min-h-screen bg-white flex flex-col items-center justify-center p-4 relative">
+      {/* Botão de Tela Cheia */}
+      <button
+        onClick={toggleFullscreen}
+        className="absolute top-4 right-4 p-2 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-lg transition-colors"
+        title={isFullscreen ? "Sair da tela cheia (ESC)" : "Ativar tela cheia"}
+      >
+        {isFullscreen ? <Minimize2 size={24} /> : <Maximize2 size={24} />}
+      </button>
+
       {/* Logo EcoClinic no Topo-Meio */}
       <div className="mb-8">
         <img src={CLINIC_LOGO} alt="EcoClinic" className="h-40 w-auto" />
