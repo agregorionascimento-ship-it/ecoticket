@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { Loader2 } from "lucide-react";
+import { Loader2, Trash2 } from "lucide-react";
 
 const ECOTICKET_LOGO = "/manus-storage/ecoticket-logo_1b230751.jpeg";
 const ECOCLINIC_LOGO = "/manus-storage/ecoclinic-logo_8c3c1c9e.png";
@@ -22,26 +22,29 @@ export default function Admin() {
   const resetTicketsMutation = trpc.tickets.reset.useMutation();
   const createCounterMutation = trpc.counters.create.useMutation();
   const createAttendantMutation = trpc.attendants.create.useMutation();
+  const deleteCounterMutation = trpc.counters.delete.useMutation();
   const callNextMutation = trpc.tickets.callNext.useMutation();
 
-  // Inicializar com 1 guichê se não existirem
+  // Inicializar com 10 guichês se não existirem
   useEffect(() => {
     if (!initialized && countersQuery.data && countersQuery.data.length === 0) {
-      initializeFirstCounter();
+      initializeCounters();
       setInitialized(true);
     }
   }, [countersQuery.data, initialized]);
 
-  const initializeFirstCounter = async () => {
-    try {
-      await createCounterMutation.mutateAsync({
-        name: "Guichê 01",
-        number: 1,
-      });
-      setTimeout(() => countersQuery.refetch(), 500);
-    } catch (error) {
-      console.error("Erro ao criar guichê inicial");
+  const initializeCounters = async () => {
+    for (let i = 1; i <= 10; i++) {
+      try {
+        await createCounterMutation.mutateAsync({
+          name: `Guichê ${String(i).padStart(2, "0")}`,
+          number: i,
+        });
+      } catch (error) {
+        console.error(`Erro ao criar guichê ${i}`);
+      }
     }
+    setTimeout(() => countersQuery.refetch(), 500);
   };
 
   const handleCreateCounter = async () => {
@@ -60,6 +63,18 @@ export default function Admin() {
       countersQuery.refetch();
     } catch (error) {
       toast.error("Erro ao criar guichê");
+    }
+  };
+
+  const handleDeleteCounter = async (id: number) => {
+    if (window.confirm("Tem certeza que deseja deletar este guichê?")) {
+      try {
+        await deleteCounterMutation.mutateAsync({ id });
+        toast.success("Guichê deletado!");
+        countersQuery.refetch();
+      } catch (error) {
+        toast.error("Erro ao deletar guichê");
+      }
     }
   };
 
@@ -185,6 +200,13 @@ export default function Admin() {
                             className="bg-blue-600 hover:bg-blue-700 text-white px-3 py-2 text-sm font-semibold rounded"
                           >
                             +
+                          </Button>
+                          <Button
+                            onClick={() => handleDeleteCounter(counter.id)}
+                            className="bg-red-600 hover:bg-red-700 text-white px-3 py-2 text-sm font-semibold rounded"
+                            title="Deletar guichê"
+                          >
+                            <Trash2 size={16} />
                           </Button>
                         </div>
                       </div>
