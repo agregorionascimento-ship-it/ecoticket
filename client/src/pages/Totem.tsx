@@ -136,16 +136,16 @@ export default function Totem() {
             margin: 3mm 0;
           }
           .ticket-number {
-            font-size: 32px;
+            font-size: 48px;
             font-weight: bold;
             margin: 5mm 0;
           }
           .date-time {
-            font-size: 12px;
+            font-size: 16px;
             margin: 2mm 0;
           }
           .message {
-            font-size: 16px;
+            font-size: 20px;
             font-weight: bold;
             margin: 5px 0 0 0;
             line-height: 1.2;
