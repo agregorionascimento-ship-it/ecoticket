@@ -23,6 +23,7 @@ export default function Admin() {
   const createCounterMutation = trpc.counters.create.useMutation();
   const createAttendantMutation = trpc.attendants.create.useMutation();
   const deleteCounterMutation = trpc.counters.delete.useMutation();
+  const deleteAttendantMutation = trpc.attendants.delete.useMutation();
   const callNextMutation = trpc.tickets.callNext.useMutation();
 
   // Inicializar com 1 guichê se não existirem
@@ -112,6 +113,18 @@ export default function Admin() {
     toast.success("Senha rechamada!");
   };
 
+  const handleDeleteAttendant = async (id: number) => {
+    if (window.confirm("Tem certeza que deseja deletar este atendente?")) {
+      try {
+        await deleteAttendantMutation.mutateAsync({ id });
+        toast.success("Atendente deletado!");
+        attendantsQuery.refetch();
+      } catch (error) {
+        toast.error("Erro ao deletar atendente");
+      }
+    }
+  };
+
   const handleResetTickets = async () => {
     if (window.confirm("Tem certeza que deseja reiniciar as senhas?")) {
       try {
@@ -162,15 +175,23 @@ export default function Admin() {
 
                         {/* Botões de Atendentes */}
                         {attendants.length > 0 && (
-                          <div className="flex flex-wrap gap-2">
+                          <div className="flex flex-wrap gap-2 items-center">
                             {attendants.map((attendant) => (
-                              <Button
-                                key={attendant.id}
-                                onClick={() => handleCallNext(counter.id, attendant.id)}
-                                className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 text-sm font-semibold rounded"
-                              >
-                                {attendant.name}
-                              </Button>
+                              <div key={attendant.id} className="flex items-center gap-1">
+                                <Button
+                                  onClick={() => handleCallNext(counter.id, attendant.id)}
+                                  className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 text-sm font-semibold rounded"
+                                >
+                                  {attendant.name}
+                                </Button>
+                                <Button
+                                  onClick={() => handleDeleteAttendant(attendant.id)}
+                                  className="bg-red-600 hover:bg-red-700 text-white px-2 py-2 text-sm font-semibold rounded"
+                                  title="Deletar atendente"
+                                >
+                                  <Trash2 size={14} />
+                                </Button>
+                              </div>
                             ))}
                           </div>
                         )}

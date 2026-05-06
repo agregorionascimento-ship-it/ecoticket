@@ -121,13 +121,11 @@ export default function CallPanel() {
             {currentTicket ? (
               <>
                 <p className="text-2xl mb-4 opacity-90">Chamando</p>
-                <h2 className="text-9xl font-bold mb-6">{currentTicket.displayNumber}</h2>
-                <div className="text-2xl mb-4">
-                  <Badge className="bg-white text-blue-600 px-6 py-3 text-xl">
-                    Guichê {currentTicket.counterNumber}
-                  </Badge>
+                <h2 className="text-9xl font-bold mb-8">{currentTicket.displayNumber}</h2>
+                <div className="text-4xl mb-6 font-bold">
+                  Guichê #{currentTicket.counterNumber}
                 </div>
-                <p className="text-3xl font-semibold">Atendente: {currentTicket.attendantName}</p>
+                <p className="text-lg text-gray-200">Atendente: <span className="font-semibold">{currentTicket.attendantName}</span></p>
               </>
             ) : (
               <p className="text-4xl font-semibold">Aguardando...</p>
