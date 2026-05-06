@@ -206,56 +206,54 @@ export default function Totem() {
   };
 
   return (
-    <div className="min-h-screen bg-white flex items-center justify-between p-8">
-      {/* Logo EcoClinic no Meio-Esquerda */}
-      <div className="flex-1 flex justify-center">
-        <img src={CLINIC_LOGO} alt="EcoClinic" className="h-80 w-auto" />
+    <div className="min-h-screen bg-white flex flex-col items-center justify-center p-4">
+      {/* Logo EcoClinic no Topo-Meio */}
+      <div className="mb-8">
+        <img src={CLINIC_LOGO} alt="EcoClinic" className="h-40 w-auto" />
       </div>
 
-      {/* Botões no Centro */}
-      <div className="flex-1 flex flex-col items-center justify-center gap-12">
-        <h1 className="text-6xl font-bold text-blue-600 mb-8 text-center">
-          Selecione o tipo de senha
-        </h1>
+      <h1 className="text-7xl font-bold text-blue-600 mb-8 text-center">
+        Sistema de Autoatendimento
+      </h1>
+      <p className="text-5xl text-gray-700 mb-24 text-center">Selecione o tipo de senha</p>
 
-        <div className="flex flex-col gap-12 w-full max-w-2xl">
-          {/* Botão Normal */}
-          <Button
-            onClick={() => handleCreateTicket("normal")}
-            disabled={loading}
-            className="w-full h-80 text-5xl bg-blue-600 hover:bg-blue-700 text-white rounded-2xl shadow-2xl transform hover:scale-105 transition-transform"
-          >
-            {loading ? (
-              <div className="flex flex-col items-center gap-4">
-                <Loader2 className="w-20 h-20 animate-spin" />
-                <span>Processando...</span>
-              </div>
-            ) : (
-              "NORMAL"
-            )}
-          </Button>
+      <div className="flex gap-12 w-full max-w-6xl justify-center flex-wrap items-center">
+        {/* Botão Normal */}
+        <Button
+          onClick={() => handleCreateTicket("normal")}
+          disabled={loading}
+          className="w-96 h-96 text-5xl bg-blue-600 hover:bg-blue-700 text-white rounded-2xl shadow-2xl transform hover:scale-105 transition-transform"
+        >
+          {loading ? (
+            <div className="flex flex-col items-center gap-4">
+              <Loader2 className="w-20 h-20 animate-spin" />
+              <span>Processando...</span>
+            </div>
+          ) : (
+            "NORMAL"
+          )}
+        </Button>
 
-          {/* Botão Preferencial */}
-          <Button
-            onClick={() => handleCreateTicket("preferential")}
-            disabled={loading}
-            className="w-full h-80 text-5xl bg-green-600 hover:bg-green-700 text-white rounded-2xl shadow-2xl transform hover:scale-105 transition-transform"
-          >
-            {loading ? (
-              <div className="flex flex-col items-center gap-4">
-                <Loader2 className="w-20 h-20 animate-spin" />
-                <span>Processando...</span>
-              </div>
-            ) : (
-              "PREFERENCIAL"
-            )}
-          </Button>
+        {/* Botão Preferencial */}
+        <Button
+          onClick={() => handleCreateTicket("preferential")}
+          disabled={loading}
+          className="w-96 h-96 text-5xl bg-green-600 hover:bg-green-700 text-white rounded-2xl shadow-2xl transform hover:scale-105 transition-transform"
+        >
+          {loading ? (
+            <div className="flex flex-col items-center gap-4">
+              <Loader2 className="w-20 h-20 animate-spin" />
+              <span>Processando...</span>
+            </div>
+          ) : (
+            "PREFERENCIAL"
+          )}
+        </Button>
+
+        {/* Logo EcoTicket no Lado Direito */}
+        <div className="flex justify-center">
+          <img src={ECOTICKET_LOGO} alt="EcoTicket" className="h-80 w-auto" />
         </div>
-      </div>
-
-      {/* Logo EcoTicket no Lado Direito */}
-      <div className="flex-1 flex justify-center">
-        <img src={ECOTICKET_LOGO} alt="EcoTicket" className="h-80 w-auto" />
       </div>
     </div>
   );
