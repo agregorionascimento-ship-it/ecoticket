@@ -1,61 +1,61 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { toast } from "sonner";
-import { Loader2, Plus, Trash2, Phone, RotateCcw } from "lucide-react";
+import { Loader2 } from "lucide-react";
 
 const ECOTICKET_LOGO = "/manus-storage/ecoticket-logo_1b230751.jpeg";
 const ECOCLINIC_LOGO = "/manus-storage/ecoclinic-logo_8c3c1c9e.png";
 
 export default function Admin() {
-  const [newCounterName, setNewCounterName] = useState("");
-  const [newCounterNumber, setNewCounterNumber] = useState("");
-  const [attendantInputs, setAttendantInputs] = useState<Record<number, string>>({});
+  const [attendantNames, setAttendantNames] = useState<Record<number, string>>({});
   const [calledTickets, setCalledTickets] = useState<any[]>([]);
   const [lastCalledTicket, setLastCalledTicket] = useState<any>(null);
+  const [initialized, setInitialized] = useState(false);
 
   const countersQuery = trpc.counters.list.useQuery();
   const attendantsQuery = trpc.attendants.list.useQuery();
   const resetTicketsMutation = trpc.tickets.reset.useMutation();
   const createCounterMutation = trpc.counters.create.useMutation();
   const createAttendantMutation = trpc.attendants.create.useMutation();
-  const deleteCounterMutation = trpc.counters.delete.useMutation();
-  const deleteAttendantMutation = trpc.attendants.delete.useMutation();
   const callNextMutation = trpc.tickets.callNext.useMutation();
 
-  const handleCreateCounter = async () => {
-    if (!newCounterName || !newCounterNumber) {
-      toast.error("Preencha todos os campos");
-      return;
+  // Inicializar com 10 guichês se não existirem
+  useEffect(() => {
+    if (!initialized && countersQuery.data && countersQuery.data.length === 0) {
+      initializeCounters();
+      setInitialized(true);
     }
-    try {
-      await createCounterMutation.mutateAsync({
-        name: newCounterName,
-        number: parseInt(newCounterNumber),
-      });
-      setNewCounterName("");
-      setNewCounterNumber("");
-      toast.success("Guichê criado com sucesso!");
-      countersQuery.refetch();
-    } catch (error) {
-      toast.error("Erro ao criar guichê");
+  }, [countersQuery.data, initialized]);
+
+  const initializeCounters = async () => {
+    for (let i = 1; i <= 10; i++) {
+      try {
+        await createCounterMutation.mutateAsync({
+          name: `Guichê ${String(i).padStart(2, "0")}`,
+          number: i,
+        });
+      } catch (error) {
+        console.error(`Erro ao criar guichê ${i}`);
+      }
     }
+    setTimeout(() => countersQuery.refetch(), 500);
   };
 
-  const handleCreateAttendant = async (counterId: number) => {
-    const name = attendantInputs[counterId];
-    if (!name) {
+  const handleAddAttendant = async (counterId: number) => {
+    const name = attendantNames[counterId];
+    if (!name || name.trim() === "") {
       toast.error("Digite o nome do atendente");
       return;
     }
     try {
       await createAttendantMutation.mutateAsync({
-        name,
+        name: name.trim(),
         counterId,
       });
-      setAttendantInputs({ ...attendantInputs, [counterId]: "" });
+      setAttendantNames({ ...attendantNames, [counterId]: "" });
       toast.success("Atendente adicionado!");
       attendantsQuery.refetch();
     } catch (error) {
@@ -93,124 +93,134 @@ export default function Admin() {
     }
   };
 
-  const handleDeleteCounter = async (id: number) => {
-    if (window.confirm("Deseja deletar este guichê?")) {
-      try {
-        await deleteCounterMutation.mutateAsync({ id });
-        toast.success("Guichê deletado!");
-        countersQuery.refetch();
-      } catch (error) {
-        toast.error("Erro ao deletar guichê");
-      }
-    }
-  };
-
-  const handleDeleteAttendant = async (id: number) => {
-    if (window.confirm("Deseja deletar este atendente?")) {
-      try {
-        await deleteAttendantMutation.mutateAsync({ id });
-        toast.success("Atendente deletado!");
-        attendantsQuery.refetch();
-      } catch (error) {
-        toast.error("Erro ao deletar atendente");
-      }
-    }
-  };
-
   const getAttendantsForCounter = (counterId: number) => {
     return attendantsQuery.data?.filter((a) => a.counterId === counterId) || [];
   };
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-green-50 to-orange-50">
       {/* Header com Logos */}
-      <div className="flex items-center justify-between px-8 py-6 border-b border-gray-200">
+      <div className="flex items-center justify-between px-8 py-6 bg-white border-b border-gray-200">
         <img src={ECOTICKET_LOGO} alt="EcoTicket" className="h-12 w-auto" />
         <img src={ECOCLINIC_LOGO} alt="EcoClinic" className="h-16 w-auto" />
       </div>
 
       {/* Conteúdo Principal */}
       <div className="p-8 max-w-7xl mx-auto">
-        {/* Seção 1: Chamar Senhas */}
-        <div className="mb-12">
-          <h2 className="text-3xl font-bold text-gray-800 mb-6">📞 Chamar Senhas</h2>
-          
-          {/* Última Senha Chamada */}
-          {lastCalledTicket && (
-            <Card className="p-8 mb-8 bg-gradient-to-r from-green-50 to-green-100 border-2 border-green-400">
-              <h3 className="text-2xl font-bold text-green-700 mb-4">Última Senha Chamada</h3>
-              <div className="grid grid-cols-3 gap-6">
-                <div className="text-center">
-                  <p className="text-sm text-gray-600 mb-2">Número</p>
-                  <p className="text-5xl font-bold text-green-600">
-                    {lastCalledTicket.displayNumber ||
-                      `${lastCalledTicket.type === "normal" ? "N" : "P"}${String(lastCalledTicket.number).padStart(3, "0")}`}
-                  </p>
-                </div>
-                <div className="text-center">
-                  <p className="text-sm text-gray-600 mb-2">Guichê</p>
-                  <p className="text-5xl font-bold text-blue-600">#{lastCalledTicket.counterId}</p>
-                </div>
-                <div className="text-center">
-                  <p className="text-sm text-gray-600 mb-2">Atendente</p>
-                  <p className="text-2xl font-bold text-orange-600">
-                    {attendantsQuery.data?.find((a) => a.id === lastCalledTicket.attendantId)?.name || "---"}
-                  </p>
-                </div>
+        {/* Seção: Última Senha Chamada */}
+        {lastCalledTicket && (
+          <Card className="p-8 mb-8 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-2xl shadow-lg">
+            <h3 className="text-2xl font-bold mb-6">Última Senha Chamada</h3>
+            <div className="grid grid-cols-3 gap-8">
+              <div className="text-center">
+                <p className="text-sm opacity-90 mb-2">Número</p>
+                <p className="text-6xl font-bold">
+                  {lastCalledTicket.displayNumber ||
+                    `${lastCalledTicket.type === "normal" ? "N" : "P"}${String(lastCalledTicket.number).padStart(3, "0")}`}
+                </p>
               </div>
+              <div className="text-center">
+                <p className="text-sm opacity-90 mb-2">Guichê</p>
+                <p className="text-6xl font-bold">#{lastCalledTicket.counterId}</p>
+              </div>
+              <div className="text-center">
+                <p className="text-sm opacity-90 mb-2">Atendente</p>
+                <p className="text-3xl font-bold">
+                  {attendantsQuery.data?.find((a) => a.id === lastCalledTicket.attendantId)?.name || "---"}
+                </p>
+              </div>
+            </div>
+          </Card>
+        )}
+
+        {/* Seção: Guichês e Atendentes */}
+        <div className="mb-8">
+          <h2 className="text-3xl font-bold text-gray-800 mb-6">Guichês e Atendentes</h2>
+
+          {countersQuery.isLoading ? (
+            <div className="flex justify-center py-12">
+              <Loader2 className="animate-spin text-blue-600" size={48} />
+            </div>
+          ) : countersQuery.data && countersQuery.data.length > 0 ? (
+            <div className="space-y-4">
+              {countersQuery.data.map((counter) => {
+                const attendants = getAttendantsForCounter(counter.id);
+                return (
+                  <Card key={counter.id} className="p-6 bg-white rounded-xl shadow-md">
+                    <div className="flex items-center gap-6">
+                      {/* Informações do Guichê */}
+                      <div className="min-w-fit">
+                        <p className="text-sm text-gray-600 mb-1">Guichê</p>
+                        <p className="text-3xl font-bold text-blue-600">{counter.name}</p>
+                      </div>
+
+                      {/* Atendentes Existentes */}
+                      {attendants.length > 0 && (
+                        <div className="flex-1">
+                          <div className="flex flex-wrap gap-3">
+                            {attendants.map((attendant) => (
+                              <Button
+                                key={attendant.id}
+                                onClick={() => handleCallNext(counter.id, attendant.id)}
+                                className="bg-green-600 hover:bg-green-700 text-white px-6 py-3 text-base font-semibold rounded-lg"
+                              >
+                                Chamar - {attendant.name}
+                              </Button>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Campo para Adicionar Atendente */}
+                      <div className="flex gap-2 min-w-fit">
+                        <Input
+                          value={attendantNames[counter.id] || ""}
+                          onChange={(e) =>
+                            setAttendantNames({
+                              ...attendantNames,
+                              [counter.id]: e.target.value,
+                            })
+                          }
+                          placeholder="Nome atendente"
+                          className="text-base p-3 border-2 border-gray-300 rounded-lg w-40"
+                          onKeyPress={(e) => {
+                            if (e.key === "Enter") {
+                              handleAddAttendant(counter.id);
+                            }
+                          }}
+                        />
+                        <Button
+                          onClick={() => handleAddAttendant(counter.id)}
+                          className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 text-base font-semibold rounded-lg"
+                        >
+                          Adicionar
+                        </Button>
+                      </div>
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          ) : (
+            <Card className="p-8 bg-white text-center rounded-xl shadow-md">
+              <p className="text-lg text-gray-600">Carregando guichês...</p>
             </Card>
           )}
-
-          {/* Botões de Chamar Senhas */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
-            {countersQuery.isLoading ? (
-              <div className="col-span-full flex justify-center py-12">
-                <Loader2 className="animate-spin" size={48} />
-              </div>
-            ) : countersQuery.data && countersQuery.data.length > 0 ? (
-              countersQuery.data.map((counter) => (
-                <Card key={counter.id} className="p-6 bg-white border-2 border-gray-200">
-                  <h3 className="text-xl font-bold text-gray-800 mb-4">{counter.name}</h3>
-                  <div className="space-y-3">
-                    {getAttendantsForCounter(counter.id).length > 0 ? (
-                      getAttendantsForCounter(counter.id).map((attendant) => (
-                        <Button
-                          key={attendant.id}
-                          onClick={() => handleCallNext(counter.id, attendant.id)}
-                          className="w-full bg-green-600 hover:bg-green-700 text-white py-3 text-lg font-semibold rounded-lg flex items-center justify-center gap-2"
-                        >
-                          <Phone size={20} />
-                          Chamar - {attendant.name}
-                        </Button>
-                      ))
-                    ) : (
-                      <p className="text-gray-500 text-center py-3">Nenhum atendente</p>
-                    )}
-                  </div>
-                </Card>
-              ))
-            ) : (
-              <div className="col-span-full text-center py-8">
-                <p className="text-lg text-gray-600">Nenhum guichê criado ainda</p>
-              </div>
-            )}
-          </div>
         </div>
 
-        {/* Seção 2: Histórico de Senhas Chamadas (Recall) */}
-        <div className="mb-12">
-          <h2 className="text-3xl font-bold text-gray-800 mb-6">🔄 Histórico de Senhas Chamadas</h2>
-          
-          {calledTickets.length > 0 ? (
-            <Card className="p-6 bg-white border-2 border-gray-200">
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                {calledTickets.map((ticket, index) => (
+        {/* Seção: Histórico de Senhas Chamadas */}
+        {calledTickets.length > 0 && (
+          <div className="mb-8">
+            <h2 className="text-3xl font-bold text-gray-800 mb-6">Histórico de Senhas</h2>
+            <Card className="p-6 bg-white rounded-xl shadow-md">
+              <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
+                {calledTickets.slice(0, 20).map((ticket, index) => (
                   <Button
                     key={index}
                     onClick={() => handleRecallTicket(ticket)}
-                    className="bg-blue-100 hover:bg-blue-200 text-blue-800 border-2 border-blue-300 py-4 text-base font-semibold rounded-lg flex flex-col items-center justify-center gap-2"
+                    className="bg-orange-100 hover:bg-orange-200 text-orange-800 border-2 border-orange-300 py-4 text-base font-semibold rounded-lg flex flex-col items-center justify-center gap-2"
                   >
-                    <span className="text-2xl font-bold">
+                    <span className="text-3xl font-bold">
                       {ticket.displayNumber ||
                         `${ticket.type === "normal" ? "N" : "P"}${String(ticket.number).padStart(3, "0")}`}
                     </span>
@@ -219,137 +229,16 @@ export default function Admin() {
                 ))}
               </div>
             </Card>
-          ) : (
-            <Card className="p-6 bg-white border-2 border-gray-200 text-center">
-              <p className="text-lg text-gray-600">Nenhuma senha chamada ainda</p>
-            </Card>
-          )}
-        </div>
-
-        {/* Seção 3: Gerenciar Guichês e Atendentes */}
-        <div className="mb-12">
-          <h2 className="text-3xl font-bold text-gray-800 mb-6">⚙️ Gerenciar Guichês e Atendentes</h2>
-
-          {/* Criar Novo Guichê */}
-          <Card className="p-6 bg-white border-2 border-blue-300 mb-8">
-            <h3 className="text-xl font-bold text-blue-700 mb-4">Criar Novo Guichê</h3>
-            <div className="flex gap-4 items-end">
-              <div className="flex-1">
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  Nome do Guichê
-                </label>
-                <Input
-                  value={newCounterName}
-                  onChange={(e) => setNewCounterName(e.target.value)}
-                  placeholder="Ex: Recepção, Triagem"
-                  className="text-base p-3 border-2 border-gray-300"
-                />
-              </div>
-              <div className="flex-1">
-                <label className="block text-sm font-semibold text-gray-700 mb-2">
-                  Número do Guichê
-                </label>
-                <Input
-                  value={newCounterNumber}
-                  onChange={(e) => setNewCounterNumber(e.target.value)}
-                  placeholder="Ex: 1, 2, 3"
-                  type="number"
-                  className="text-base p-3 border-2 border-gray-300"
-                />
-              </div>
-              <Button
-                onClick={handleCreateCounter}
-                className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-3 text-base font-semibold rounded-lg flex items-center gap-2"
-              >
-                <Plus size={20} /> Criar
-              </Button>
-            </div>
-          </Card>
-
-          {/* Lista de Guichês com Atendentes */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-            {countersQuery.isLoading ? (
-              <div className="col-span-full flex justify-center py-12">
-                <Loader2 className="animate-spin" size={48} />
-              </div>
-            ) : countersQuery.data && countersQuery.data.length > 0 ? (
-              countersQuery.data.map((counter) => (
-                <Card key={counter.id} className="p-6 bg-white border-2 border-orange-300">
-                  <div className="flex justify-between items-start mb-4 pb-3 border-b border-orange-200">
-                    <div>
-                      <h4 className="text-lg font-bold text-gray-800">{counter.name}</h4>
-                      <p className="text-sm text-gray-600">Guichê #{counter.number}</p>
-                    </div>
-                    <Button
-                      onClick={() => handleDeleteCounter(counter.id)}
-                      className="bg-red-500 hover:bg-red-600 text-white p-2 rounded"
-                    >
-                      <Trash2 size={18} />
-                    </Button>
-                  </div>
-
-                  {/* Atendentes do Guichê */}
-                  <div className="mb-4">
-                    <p className="text-sm font-semibold text-gray-700 mb-3">Atendentes:</p>
-                    <div className="space-y-2 mb-4">
-                      {getAttendantsForCounter(counter.id).length > 0 ? (
-                        getAttendantsForCounter(counter.id).map((attendant) => (
-                          <div
-                            key={attendant.id}
-                            className="flex justify-between items-center bg-gray-100 p-3 rounded"
-                          >
-                            <span className="text-sm font-medium text-gray-800">{attendant.name}</span>
-                            <Button
-                              onClick={() => handleDeleteAttendant(attendant.id)}
-                              className="bg-red-500 hover:bg-red-600 text-white p-1 rounded"
-                            >
-                              <Trash2 size={16} />
-                            </Button>
-                          </div>
-                        ))
-                      ) : (
-                        <p className="text-xs text-gray-500 italic">Nenhum atendente</p>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Adicionar Atendente */}
-                  <div className="flex gap-2">
-                    <Input
-                      value={attendantInputs[counter.id] || ""}
-                      onChange={(e) =>
-                        setAttendantInputs({
-                          ...attendantInputs,
-                          [counter.id]: e.target.value,
-                        })
-                      }
-                      placeholder="Nome do atendente"
-                      className="text-sm p-2 border-2 border-gray-300"
-                    />
-                    <Button
-                      onClick={() => handleCreateAttendant(counter.id)}
-                      className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 text-sm font-semibold rounded"
-                    >
-                      <Plus size={16} />
-                    </Button>
-                  </div>
-                </Card>
-              ))
-            ) : (
-              <div className="col-span-full text-center py-8">
-                <p className="text-lg text-gray-600">Nenhum guichê criado</p>
-              </div>
-            )}
           </div>
-        </div>
+        )}
 
-        {/* Seção 4: Reset de Senhas */}
+        {/* Botão Reset */}
         <div className="flex justify-end">
           <Button
             onClick={handleResetTickets}
-            className="bg-red-600 hover:bg-red-700 text-white px-8 py-4 text-lg font-bold rounded-lg flex items-center gap-2"
+            className="bg-red-600 hover:bg-red-700 text-white px-8 py-4 text-lg font-bold rounded-lg"
           >
-            <RotateCcw size={24} /> Reiniciar Senhas
+            Reiniciar Senhas
           </Button>
         </div>
       </div>

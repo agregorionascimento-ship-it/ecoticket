@@ -230,6 +230,16 @@ export default function Totem() {
                 clearTimeout(loadingTimeoutRef.current);
               }
               setLoading(false);
+              // Re-entra em fullscreen após impressão
+              if (isFullscreen && containerRef.current) {
+                setTimeout(() => {
+                  if (containerRef.current?.requestFullscreen) {
+                    containerRef.current.requestFullscreen().catch(() => {});
+                  } else if ((containerRef.current as any)?.webkitRequestFullscreen) {
+                    (containerRef.current as any).webkitRequestFullscreen();
+                  }
+                }, 300);
+              }
             }
           } catch (e) {
             // Ignora erros
