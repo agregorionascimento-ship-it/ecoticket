@@ -51,49 +51,57 @@ export default function Totem() {
             padding: 0;
             box-sizing: border-box;
           }
+          html, body {
+            margin: 0;
+            padding: 0;
+            height: auto;
+          }
           body {
             font-family: Arial, sans-serif;
             width: 80mm;
-            margin: 0;
-            padding: 0;
             background: white;
           }
           .container {
             width: 80mm;
             text-align: center;
-            padding: 10mm;
+            padding: 3mm 5mm;
+            margin: 0;
           }
           img {
-            max-width: 70mm;
+            max-width: 65mm;
             height: auto;
-            margin-bottom: 15px;
+            margin: 0 0 5px 0;
             display: block;
           }
           .separator {
             border-top: 2px dashed #000;
-            margin: 15px 0;
+            margin: 5px 0;
           }
           .ticket-number {
-            font-size: 56px;
+            font-size: 48px;
             font-weight: bold;
-            margin: 20px 0;
+            margin: 8px 0;
+            line-height: 1;
           }
           .date-time {
-            font-size: 16px;
-            margin: 10px 0;
+            font-size: 14px;
+            margin: 2px 0;
+            line-height: 1.2;
           }
           .message {
-            font-size: 18px;
+            font-size: 16px;
             font-weight: bold;
-            margin: 20px 0;
+            margin: 5px 0 0 0;
+            line-height: 1.2;
           }
           @media print {
-            body {
+            html, body {
               margin: 0;
               padding: 0;
+              height: auto;
             }
             .container {
-              padding: 5mm;
+              padding: 2mm 3mm;
             }
           }
         </style>
