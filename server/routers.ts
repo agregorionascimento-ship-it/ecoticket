@@ -105,7 +105,7 @@ export const appRouter = router({
       if (!db) return [];
       return db.select().from(attendants);
     }),
-    create: protectedProcedure
+    create: publicProcedure
       .input(z.object({ name: z.string(), counterId: z.number() }))
       .mutation(async ({ input }) => {
         const db = await getDb();

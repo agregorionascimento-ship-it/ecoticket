@@ -127,7 +127,7 @@ export default function CallPanel() {
                     Guichê {currentTicket.counterNumber}
                   </Badge>
                 </div>
-                <p className="text-3xl font-semibold">{currentTicket.attendantName}</p>
+                <p className="text-3xl font-semibold">Atendente: {currentTicket.attendantName}</p>
               </>
             ) : (
               <p className="text-4xl font-semibold">Aguardando...</p>

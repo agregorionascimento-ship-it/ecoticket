@@ -230,15 +230,19 @@ export default function Totem() {
                 clearTimeout(loadingTimeoutRef.current);
               }
               setLoading(false);
-              // Re-entra em fullscreen após impressão
+              // Re-entra em fullscreen após impressão com delay maior
               if (isFullscreen && containerRef.current) {
-                setTimeout(() => {
-                  if (containerRef.current?.requestFullscreen) {
-                    containerRef.current.requestFullscreen().catch(() => {});
-                  } else if ((containerRef.current as any)?.webkitRequestFullscreen) {
-                    (containerRef.current as any).webkitRequestFullscreen();
+                setTimeout(async () => {
+                  try {
+                    if (containerRef.current?.requestFullscreen) {
+                      await containerRef.current.requestFullscreen();
+                    } else if ((containerRef.current as any)?.webkitRequestFullscreen) {
+                      await (containerRef.current as any).webkitRequestFullscreen();
+                    }
+                  } catch (err) {
+                    console.warn('Erro ao re-entrar em fullscreen:', err);
                   }
-                }, 300);
+                }, 800);
               }
             }
           } catch (e) {
