@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { trpc } from "@/lib/trpc";
 import { toast } from "sonner";
@@ -12,9 +12,8 @@ export default function Totem() {
   const [clinicLogoBase64, setClinicLogoBase64] = useState<string>("");
   const [isFullscreen, setIsFullscreen] = useState(false);
   const printWindowRef = useRef<Window | null>(null);
-  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
-  const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+  const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const createTicketMutation = trpc.tickets.create.useMutation();
 
@@ -49,8 +48,10 @@ export default function Totem() {
     // Cleanup
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-      if (intervalRef.current) clearInterval(intervalRef.current);
+      if (loadingTimeoutRef.current) clearTimeout(loadingTimeoutRef.current);
+      if (printWindowRef.current && !printWindowRef.current.closed) {
+        printWindowRef.current.close();
+      }
     };
   }, [isFullscreen]);
 
@@ -185,9 +186,15 @@ export default function Totem() {
     `;
 
     try {
-      // Limpa timeouts e intervals anteriores
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-      if (intervalRef.current) clearInterval(intervalRef.current);
+      // Limpa timeout anterior
+      if (loadingTimeoutRef.current) {
+        clearTimeout(loadingTimeoutRef.current);
+      }
+
+      // Fecha janela anterior se existir
+      if (printWindowRef.current && !printWindowRef.current.closed) {
+        printWindowRef.current.close();
+      }
 
       // Abre nova janela com o conteúdo
       printWindowRef.current = window.open("", "", "width=400,height=600");
@@ -196,30 +203,40 @@ export default function Totem() {
         printWindowRef.current.document.close();
 
         // Aguarda o carregamento e imprime
-        let printTriggered = false;
-        printWindowRef.current.onload = () => {
-          if (!printTriggered) {
-            printTriggered = true;
-            printWindowRef.current?.print();
-          }
+        const printWindow = printWindowRef.current;
+        printWindow.onload = () => {
+          printWindow.print();
         };
 
-        // Timeout para garantir que saia do estado de carregamento
-        timeoutRef.current = setTimeout(() => {
-          if (printWindowRef.current && !printWindowRef.current.closed) {
-            printWindowRef.current.close();
+        // Timeout máximo de 5 segundos - após isso, garante que saia do loading
+        loadingTimeoutRef.current = setTimeout(() => {
+          try {
+            if (printWindow && !printWindow.closed) {
+              printWindow.close();
+            }
+          } catch (e) {
+            // Ignora erros ao fechar
           }
           setLoading(false);
-        }, 3000);
+        }, 5000);
 
-        // Monitora fechamento da janela
-        intervalRef.current = setInterval(() => {
-          if (printWindowRef.current?.closed) {
-            if (intervalRef.current) clearInterval(intervalRef.current);
-            if (timeoutRef.current) clearTimeout(timeoutRef.current);
+        // Monitora quando o usuário fecha a caixa de diálogo de impressão
+        const checkPrintDialog = setInterval(() => {
+          try {
+            // Se a janela foi fechada ou se o usuário saiu do print dialog
+            if (!printWindow || printWindow.closed) {
+              clearInterval(checkPrintDialog);
+              if (loadingTimeoutRef.current) {
+                clearTimeout(loadingTimeoutRef.current);
+              }
+              setLoading(false);
+            }
+          } catch (e) {
+            // Ignora erros
+            clearInterval(checkPrintDialog);
             setLoading(false);
           }
-        }, 100);
+        }, 200);
       } else {
         setLoading(false);
       }
