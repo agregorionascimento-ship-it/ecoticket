@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -15,7 +15,6 @@ export default function Admin() {
   const [attendantNames, setAttendantNames] = useState<Record<number, string>>({});
   const [calledTickets, setCalledTickets] = useState<any[]>([]);
   const [lastCalledTicket, setLastCalledTicket] = useState<any>(null);
-  const [initialized, setInitialized] = useState(false);
 
   const countersQuery = trpc.counters.list.useQuery();
   const attendantsQuery = trpc.attendants.list.useQuery();
@@ -24,28 +23,6 @@ export default function Admin() {
   const createAttendantMutation = trpc.attendants.create.useMutation();
   const deleteCounterMutation = trpc.counters.delete.useMutation();
   const callNextMutation = trpc.tickets.callNext.useMutation();
-
-  // Inicializar com 10 guichês se não existirem
-  useEffect(() => {
-    if (!initialized && countersQuery.data && countersQuery.data.length === 0) {
-      initializeCounters();
-      setInitialized(true);
-    }
-  }, [countersQuery.data, initialized]);
-
-  const initializeCounters = async () => {
-    for (let i = 1; i <= 10; i++) {
-      try {
-        await createCounterMutation.mutateAsync({
-          name: `Guichê ${String(i).padStart(2, "0")}`,
-          number: i,
-        });
-      } catch (error) {
-        console.error(`Erro ao criar guichê ${i}`);
-      }
-    }
-    setTimeout(() => countersQuery.refetch(), 500);
-  };
 
   const handleCreateCounter = async () => {
     if (!newCounterName || !newCounterNumber) {
@@ -216,7 +193,7 @@ export default function Admin() {
               </div>
             ) : (
               <Card className="p-4 bg-white text-center rounded-lg shadow-sm mb-6">
-                <p className="text-gray-600">Carregando guichês...</p>
+                <p className="text-gray-600">Nenhum guichê criado</p>
               </Card>
             )}
 
