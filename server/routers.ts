@@ -52,7 +52,7 @@ export const appRouter = router({
       .mutation(async ({ input }) => {
         return serveTicket(input.ticketId);
       }),
-    reset: protectedProcedure.mutation(async () => {
+    reset: publicProcedure.mutation(async () => {
       return resetTickets();
     }),
     getStats: publicProcedure
