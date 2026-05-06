@@ -66,7 +66,9 @@ export default function Home() {
                   <h3 className="text-2xl font-bold text-gray-800 mb-2">{feature.title}</h3>
                   <p className="text-gray-600 text-base mb-6">{feature.description}</p>
                   <Button className={`w-full ${feature.color} hover:opacity-90 text-white py-3 text-lg`}>
-                    Abrir em Nova Janela
+                    {feature.title === "Totem" && "Abrir Totem"}
+                    {feature.title === "Painel de Chamada" && "Abrir Painel"}
+                    {feature.title === "Administracao" && "Abrir Adm"}
                   </Button>
                 </div>
               </Card>
