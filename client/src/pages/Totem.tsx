@@ -131,12 +131,13 @@ export default function Totem() {
       setTimeout(() => {
         printWindowRef.current?.print();
         
-        // Fecha a janela após 2 segundos
-        setTimeout(() => {
-          printWindowRef.current?.close();
-          // Redireciona para painel
-          window.location.href = "/call-panel";
-        }, 2000);
+        // Monitora quando a impressão é cancelada ou concluída
+        const checkPrintStatus = setInterval(() => {
+          if (printWindowRef.current?.closed) {
+            clearInterval(checkPrintStatus);
+            // Mantém na página do totem (não redireciona)
+          }
+        }, 100);
       }, 500);
     }
   };
