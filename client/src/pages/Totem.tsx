@@ -11,6 +11,8 @@ export default function Totem() {
   const [loading, setLoading] = useState(false);
   const [clinicLogoBase64, setClinicLogoBase64] = useState<string>("");
   const printWindowRef = useRef<Window | null>(null);
+  const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
   const createTicketMutation = trpc.tickets.create.useMutation();
 
@@ -32,11 +34,18 @@ export default function Totem() {
     };
 
     loadClinicLogo();
+
+    // Cleanup
+    return () => {
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      if (intervalRef.current) clearInterval(intervalRef.current);
+    };
   }, []);
 
   const printReceipt = (displayNumber: string, date: string, time: string) => {
     if (!clinicLogoBase64) {
       toast.error("Logo da clínica não carregada");
+      setLoading(false);
       return;
     }
 
@@ -130,6 +139,10 @@ export default function Totem() {
     `;
 
     try {
+      // Limpa timeouts e intervals anteriores
+      if (timeoutRef.current) clearTimeout(timeoutRef.current);
+      if (intervalRef.current) clearInterval(intervalRef.current);
+
       // Abre nova janela com o conteúdo
       printWindowRef.current = window.open("", "", "width=400,height=600");
       if (printWindowRef.current) {
@@ -137,17 +150,32 @@ export default function Totem() {
         printWindowRef.current.document.close();
 
         // Aguarda o carregamento e imprime
+        let printTriggered = false;
         printWindowRef.current.onload = () => {
-          printWindowRef.current?.print();
+          if (!printTriggered) {
+            printTriggered = true;
+            printWindowRef.current?.print();
+          }
         };
 
-        // Fecha a janela após 2 segundos
-        setTimeout(() => {
+        // Timeout para garantir que saia do estado de carregamento
+        timeoutRef.current = setTimeout(() => {
           if (printWindowRef.current && !printWindowRef.current.closed) {
             printWindowRef.current.close();
           }
           setLoading(false);
-        }, 2000);
+        }, 3000);
+
+        // Monitora fechamento da janela
+        intervalRef.current = setInterval(() => {
+          if (printWindowRef.current?.closed) {
+            if (intervalRef.current) clearInterval(intervalRef.current);
+            if (timeoutRef.current) clearTimeout(timeoutRef.current);
+            setLoading(false);
+          }
+        }, 100);
+      } else {
+        setLoading(false);
       }
     } catch (error) {
       console.error("Erro ao imprimir:", error);
@@ -156,6 +184,9 @@ export default function Totem() {
   };
 
   const handleCreateTicket = async (type: "normal" | "preferential") => {
+    // Se já está carregando, não faz nada
+    if (loading) return;
+
     setLoading(true);
     try {
       const ticket = await createTicketMutation.mutateAsync({ type });
@@ -169,7 +200,7 @@ export default function Totem() {
         const time = now.toLocaleTimeString("pt-BR");
 
         toast.success(`Senha ${displayNumber} gerada!`);
-        
+
         // Imprime o recibo
         printReceipt(displayNumber, date, time);
       } else {
@@ -199,12 +230,15 @@ export default function Totem() {
         <Button
           onClick={() => handleCreateTicket("normal")}
           disabled={loading}
-          className="h-96 w-96 text-6xl font-bold bg-blue-600 hover:bg-blue-700 text-white rounded-3xl shadow-2xl transform transition hover:scale-105 active:scale-95 flex items-center justify-center"
+          className="w-96 h-96 text-5xl bg-blue-600 hover:bg-blue-700 text-white rounded-2xl shadow-2xl transform hover:scale-105 transition-transform"
         >
           {loading ? (
-            <Loader2 className="animate-spin mr-4" size={80} />
+            <div className="flex flex-col items-center gap-4">
+              <Loader2 className="w-20 h-20 animate-spin" />
+              <span>Processando...</span>
+            </div>
           ) : (
-            <span>NORMAL</span>
+            "NORMAL"
           )}
         </Button>
 
@@ -212,12 +246,15 @@ export default function Totem() {
         <Button
           onClick={() => handleCreateTicket("preferential")}
           disabled={loading}
-          className="h-96 w-96 text-4xl font-bold bg-orange-600 hover:bg-orange-700 text-white rounded-3xl shadow-2xl transform transition hover:scale-105 active:scale-95 flex items-center justify-center"
+          className="w-96 h-96 text-5xl bg-green-600 hover:bg-green-700 text-white rounded-2xl shadow-2xl transform hover:scale-105 transition-transform"
         >
           {loading ? (
-            <Loader2 className="animate-spin mr-4" size={80} />
+            <div className="flex flex-col items-center gap-4">
+              <Loader2 className="w-20 h-20 animate-spin" />
+              <span>Processando...</span>
+            </div>
           ) : (
-            <span className="text-4xl">PREFERENCIAL</span>
+            "PREFERENCIAL"
           )}
         </Button>
       </div>
