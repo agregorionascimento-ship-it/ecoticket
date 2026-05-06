@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { trpc } from "@/lib/trpc";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Loader2, Trash2 } from "lucide-react";
 
 const ECOTICKET_LOGO = "/manus-storage/ecoticket-logo_1b230751.jpeg";
-const ECOCLINIC_LOGO = "/manus-storage/ecoclinic-logo_8c3c1c9e.png";
+const ECOCLINIC_LOGO = "/manus-storage/clinic-logo_4b61c0a4.png";
 
 export default function Admin() {
   const [newCounterName, setNewCounterName] = useState("");
@@ -15,6 +15,7 @@ export default function Admin() {
   const [attendantNames, setAttendantNames] = useState<Record<number, string>>({});
   const [calledTickets, setCalledTickets] = useState<any[]>([]);
   const [lastCalledTicket, setLastCalledTicket] = useState<any>(null);
+  const [initialized, setInitialized] = useState(false);
 
   const countersQuery = trpc.counters.list.useQuery();
   const attendantsQuery = trpc.attendants.list.useQuery();
@@ -23,6 +24,26 @@ export default function Admin() {
   const createAttendantMutation = trpc.attendants.create.useMutation();
   const deleteCounterMutation = trpc.counters.delete.useMutation();
   const callNextMutation = trpc.tickets.callNext.useMutation();
+
+  // Inicializar com 1 guichê se não existirem
+  useEffect(() => {
+    if (!initialized && countersQuery.data && countersQuery.data.length === 0) {
+      initializeFirstCounter();
+      setInitialized(true);
+    }
+  }, [countersQuery.data, initialized]);
+
+  const initializeFirstCounter = async () => {
+    try {
+      await createCounterMutation.mutateAsync({
+        name: "Guichê 01",
+        number: 1,
+      });
+      setTimeout(() => countersQuery.refetch(), 500);
+    } catch (error) {
+      console.error("Erro ao criar guichê inicial");
+    }
+  };
 
   const handleCreateCounter = async () => {
     if (!newCounterName || !newCounterNumber) {
@@ -193,7 +214,7 @@ export default function Admin() {
               </div>
             ) : (
               <Card className="p-4 bg-white text-center rounded-lg shadow-sm mb-6">
-                <p className="text-gray-600">Nenhum guichê criado</p>
+                <p className="text-gray-600">Carregando guichês...</p>
               </Card>
             )}
 
