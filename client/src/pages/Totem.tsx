@@ -93,15 +93,23 @@ export default function Totem() {
             font-weight: bold;
             margin: 5px 0 0 0;
             line-height: 1.2;
+            margin-bottom: 0;
           }
           @media print {
             html, body {
               margin: 0;
               padding: 0;
               height: auto;
+              overflow: hidden;
             }
             .container {
               padding: 2mm 3mm;
+              margin: 0;
+              page-break-after: avoid;
+            }
+            @page {
+              margin: 0;
+              size: 80mm auto;
             }
           }
         </style>
