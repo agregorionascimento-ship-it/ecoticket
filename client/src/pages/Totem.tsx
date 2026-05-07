@@ -221,28 +221,52 @@ export default function Totem() {
         }, 5000);
 
         // Monitora quando o usuário fecha a caixa de diálogo de impressão
+        let printDialogClosed = false;
         const checkPrintDialog = setInterval(() => {
           try {
             // Se a janela foi fechada ou se o usuário saiu do print dialog
             if (!printWindow || printWindow.closed) {
-              clearInterval(checkPrintDialog);
-              if (loadingTimeoutRef.current) {
-                clearTimeout(loadingTimeoutRef.current);
-              }
-              setLoading(false);
-              // Re-entra em fullscreen após impressão com delay maior
-              if (isFullscreen && containerRef.current) {
-                setTimeout(async () => {
-                  try {
-                    if (containerRef.current?.requestFullscreen) {
-                      await containerRef.current.requestFullscreen();
-                    } else if ((containerRef.current as any)?.webkitRequestFullscreen) {
-                      await (containerRef.current as any).webkitRequestFullscreen();
+              if (!printDialogClosed) {
+                printDialogClosed = true;
+                clearInterval(checkPrintDialog);
+                if (loadingTimeoutRef.current) {
+                  clearTimeout(loadingTimeoutRef.current);
+                }
+                setLoading(false);
+                
+                // Re-entra em fullscreen após impressão
+                if (isFullscreen && containerRef.current) {
+                  // Primeiro delay para garantir que o print dialog fechou
+                  setTimeout(async () => {
+                    try {
+                      // Verifica se ainda está em fullscreen
+                      const currentFullscreen = !!document.fullscreenElement || !!(document as any).webkitFullscreenElement;
+                      
+                      // Se saiu do fullscreen, re-entra
+                      if (!currentFullscreen) {
+                        if (containerRef.current?.requestFullscreen) {
+                          await containerRef.current.requestFullscreen();
+                        } else if ((containerRef.current as any)?.webkitRequestFullscreen) {
+                          await (containerRef.current as any).webkitRequestFullscreen();
+                        }
+                      }
+                    } catch (err) {
+                      console.warn('Erro ao re-entrar em fullscreen:', err);
+                      // Tenta novamente após 500ms
+                      setTimeout(async () => {
+                        try {
+                          if (containerRef.current?.requestFullscreen) {
+                            await containerRef.current.requestFullscreen();
+                          } else if ((containerRef.current as any)?.webkitRequestFullscreen) {
+                            await (containerRef.current as any).webkitRequestFullscreen();
+                          }
+                        } catch (err2) {
+                          console.warn('Segundo erro ao re-entrar em fullscreen:', err2);
+                        }
+                      }, 500);
                     }
-                  } catch (err) {
-                    console.warn('Erro ao re-entrar em fullscreen:', err);
-                  }
-                }, 800);
+                  }, 1000);
+                }
               }
             }
           } catch (e) {
