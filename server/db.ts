@@ -209,7 +209,40 @@ export async function getCalledTickets() {
   const db = await getDb();
   if (!db) return [];
 
-  return db.select().from(tickets).where(eq(tickets.status, "called")).orderBy(desc(tickets.calledAt));
+  const calledTickets = await db.select().from(tickets).where(eq(tickets.status, "called")).orderBy(desc(tickets.calledAt));
+  
+  // Enriquecer com informações de guichê e atendente
+  const enriched = await Promise.all(
+    calledTickets.map(async (ticket) => {
+      let counterNumber = "";
+      let attendantName = "Atendente";
+      
+      if (ticket.counterId) {
+        const counterResult = await db.select().from(counters).where(eq(counters.id, ticket.counterId)).limit(1);
+        if (counterResult.length > 0) {
+          counterNumber = String(counterResult[0].number);
+        }
+      }
+      
+      if (ticket.attendantId) {
+        const attendantResult = await db.select().from(attendants).where(eq(attendants.id, ticket.attendantId)).limit(1);
+        if (attendantResult.length > 0) {
+          attendantName = attendantResult[0].name;
+        }
+      }
+      
+      const displayNumber = `${ticket.type === "normal" ? "N" : "P"}${String(ticket.number).padStart(3, "0")}`;
+      
+      return {
+        ...ticket,
+        counterNumber,
+        attendantName,
+        displayNumber,
+      };
+    })
+  );
+  
+  return enriched;
 }
 
 /**
@@ -230,6 +263,18 @@ export async function getCurrentTicket() {
 
   const ticket = result[0];
   let attendantName = "Atendente";
+  let counterNumber = "";
+
+  if (ticket.counterId) {
+    const counterResult = await db
+      .select()
+      .from(counters)
+      .where(eq(counters.id, ticket.counterId))
+      .limit(1);
+    if (counterResult.length > 0) {
+      counterNumber = String(counterResult[0].number);
+    }
+  }
 
   if (ticket.attendantId) {
     const attendantResult = await db
@@ -247,6 +292,7 @@ export async function getCurrentTicket() {
   return {
     ...ticket,
     attendantName,
+    counterNumber,
     displayNumber,
   };
 }
@@ -298,10 +344,12 @@ export async function callNextTicket(counterId: number, attendantId: number) {
 
   const attendantName = attendantResult.length > 0 ? attendantResult[0].name : "Atendente";
   const displayNumber = `${ticket.type === "normal" ? "N" : "P"}${String(ticket.number).padStart(3, "0")}`;
+  const counterNumberStr = String(counterId);
 
   return {
     ...ticket,
     attendantName,
+    counterNumber: counterNumberStr,
     displayNumber,
   };
 }

@@ -1,10 +1,11 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { trpc } from "@/lib/trpc";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Loader2, Maximize2, Minimize2 } from "lucide-react";
 
 const ECOTICKET_LOGO = "/manus-storage/ecoticket-logo_1b230751.jpeg";
+const CLINIC_LOGO = "/manus-storage/clinic-logo_ea04673f.png";
 
 export default function CallPanel() {
   const [currentTicket, setCurrentTicket] = useState<any>(null);
@@ -100,6 +101,11 @@ export default function CallPanel() {
 
   return (
     <div ref={containerRef} className="min-h-screen bg-gradient-to-br from-blue-50 via-green-50 to-orange-50 p-8 relative">
+      {/* Logo EcoTicket no Canto Superior Esquerdo */}
+      <div className="absolute top-4 left-4">
+        <img src={ECOTICKET_LOGO} alt="EcoTicket" className="h-12 w-auto" />
+      </div>
+
       {/* Botão de Tela Cheia */}
       <button
         onClick={toggleFullscreen}
@@ -109,9 +115,9 @@ export default function CallPanel() {
         {isFullscreen ? <Minimize2 size={24} /> : <Maximize2 size={24} />}
       </button>
 
+      {/* Logo EcoClinic no Centro */}
       <div className="text-center mb-8">
-        <img src={ECOTICKET_LOGO} alt="EcoTicket" className="h-16 mx-auto mb-4" />
-        <h1 className="text-3xl font-bold text-blue-600">Painel de Chamada</h1>
+        <img src={CLINIC_LOGO} alt="EcoClinic" className="h-24 mx-auto" />
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
@@ -123,7 +129,7 @@ export default function CallPanel() {
                 <p className="text-2xl mb-4 opacity-90">Chamando</p>
                 <h2 className="text-9xl font-bold mb-8">{currentTicket.displayNumber}</h2>
                 <div className="text-4xl mb-6 font-bold">
-                  Guichê #{currentTicket.counterNumber}
+                  Guichê {currentTicket.counterNumber}
                 </div>
                 <p className="text-lg text-gray-200">Atendente: <span className="font-semibold">{currentTicket.attendantName}</span></p>
               </>
@@ -137,18 +143,35 @@ export default function CallPanel() {
         <div className="lg:col-span-2">
           <Card className="bg-white p-8 rounded-2xl shadow-lg h-full">
             <h3 className="text-2xl font-bold text-gray-800 mb-6">Próximas Senhas</h3>
-            <div className="space-y-4 max-h-96 overflow-y-auto">
-              {waitingTickets.slice(0, 3).map((ticket, index) => (
-                <div key={ticket.id} className="flex items-center justify-between p-4 bg-gradient-to-r from-green-50 to-green-100 rounded-lg border-l-4 border-green-500">
-                  <div>
-                    <p className="text-sm text-gray-600">Posição {index + 1}</p>
-                    <p className="text-3xl font-bold text-green-600">{ticket.displayNumber}</p>
+            <div className="space-y-3" style={{ maxHeight: "calc(5 * 100px)" }}>
+              {waitingTickets.slice(0, 5).map((ticket, index) => {
+                // Cores fortes para primeira e segunda senha
+                let bgClass = "bg-gray-50 border-l-4 border-gray-400";
+                let textClass = "text-gray-600";
+                let numberClass = "text-gray-700";
+
+                if (index === 0) {
+                  bgClass = "bg-gradient-to-r from-blue-100 to-blue-200 border-l-4 border-blue-600";
+                  textClass = "text-blue-700";
+                  numberClass = "text-blue-700 font-bold";
+                } else if (index === 1) {
+                  bgClass = "bg-gradient-to-r from-green-100 to-green-200 border-l-4 border-green-600";
+                  textClass = "text-green-700";
+                  numberClass = "text-green-700 font-bold";
+                }
+
+                return (
+                  <div key={ticket.id} className={`flex items-center justify-between p-3 ${bgClass} rounded-lg`}>
+                    <div>
+                      <p className={`text-sm ${textClass}`}>Posição {index + 1}</p>
+                      <p className={`text-3xl font-bold ${numberClass}`}>{ticket.displayNumber}</p>
+                    </div>
+                    <Badge className={index === 0 ? "bg-blue-600 text-white" : index === 1 ? "bg-green-600 text-white" : "bg-gray-400 text-white"}>
+                      {ticket.type === "normal" ? "Normal" : "Preferencial"}
+                    </Badge>
                   </div>
-                  <Badge className="bg-green-500 text-white px-4 py-2 text-lg">
-                    {ticket.type === "normal" ? "Normal" : "Preferencial"}
-                  </Badge>
-                </div>
-              ))}
+                );
+              })}
               {waitingTickets.length === 0 && (
                 <p className="text-center text-gray-500 py-8">Nenhuma senha aguardando</p>
               )}
@@ -160,14 +183,15 @@ export default function CallPanel() {
         <div className="lg:col-span-4">
           <Card className="bg-white p-8 rounded-2xl shadow-lg">
             <h3 className="text-2xl font-bold text-gray-800 mb-6">Senhas Já Chamadas</h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-6 gap-4 max-h-48 overflow-y-auto">
-              {calledTickets.slice(0, 12).map((ticket) => (
-                <div key={ticket.id} className="flex flex-col items-center justify-center p-4 bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg border border-orange-300">
-                  <p className="text-sm text-gray-600 mb-2">Chamada</p>
-                  <p className="text-2xl font-bold text-orange-600">{ticket.displayNumber}</p>
-                  <Badge className="bg-orange-500 text-white px-2 py-1 text-xs mt-2">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-8 gap-3" style={{ maxHeight: "calc(8 * 120px)", overflow: "hidden" }}>
+              {calledTickets.slice(0, 8).map((ticket) => (
+                <div key={ticket.id} className="flex flex-col items-center justify-center p-3 bg-gradient-to-br from-orange-50 to-orange-100 rounded-lg border border-orange-300">
+                  <p className="text-xs text-gray-600 mb-1">Chamada</p>
+                  <p className="text-xl font-bold text-orange-600">{ticket.displayNumber}</p>
+                  <Badge className="bg-orange-500 text-white px-2 py-1 text-xs mt-2 mb-1">
                     Guichê {ticket.counterNumber}
                   </Badge>
+                  <p className="text-xs text-gray-700 text-center">{ticket.attendantName}</p>
                 </div>
               ))}
               {calledTickets.length === 0 && (
