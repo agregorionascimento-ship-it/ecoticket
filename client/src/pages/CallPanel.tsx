@@ -167,10 +167,7 @@ export default function CallPanel() {
 
                 return (
                   <div key={ticket.id} className={`flex items-center justify-between p-3 ${bgClass} rounded-lg`}>
-                    <div>
-                      <p className={`text-xs ${textClass} opacity-70`}>Próxima em {index}</p>
-                      <p className={`text-3xl font-bold ${numberClass}`}>{ticket.displayNumber}</p>
-                    </div>
+                    <p className={`text-4xl font-bold ${numberClass}`}>{ticket.displayNumber}</p>
                     <Badge className={index === 0 ? "bg-blue-600 text-white" : index === 1 ? "bg-green-600 text-white" : "bg-gray-400 text-white"}>
                       {ticket.type === "normal" ? "Normal" : "Preferencial"}
                     </Badge>
