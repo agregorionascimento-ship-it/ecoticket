@@ -235,8 +235,8 @@ export default function Totem() {
           }
         };
         
-        // Tenta imprimir com delay
-        setTimeout(tryPrint, 300);
+        // Tenta imprimir com delay mínimo
+        setTimeout(tryPrint, 100);
         
         // Se onload disparar, tenta novamente
         if (printWindow.document.readyState === 'loading') {
@@ -257,17 +257,17 @@ export default function Totem() {
                 }
                 setLoading(false);
                 
-                // Re-entra em fullscreen após impressão
+                // Re-entra em fullscreen após impressão - mais rápido
                 if (isFullscreen) {
-                  // Primeiro re-entrada
+                  // Primeira re-entrada rápida
                   setTimeout(() => {
                     reenterFullscreen();
-                  }, 800);
+                  }, 300);
                   
-                  // Segunda tentativa após 2 segundos
+                  // Segunda tentativa após 1 segundo
                   fullscreenCheckRef.current = setTimeout(() => {
                     reenterFullscreen();
-                  }, 2000);
+                  }, 1000);
                 }
               }
             }
@@ -275,9 +275,9 @@ export default function Totem() {
             clearInterval(checkPrintDialog);
             setLoading(false);
           }
-        }, 100);
+        }, 50);
 
-        // Timeout máximo de 15 segundos
+        // Timeout máximo de 8 segundos
         loadingTimeoutRef.current = setTimeout(() => {
           try {
             if (printWindow && !printWindow.closed) {
@@ -292,9 +292,9 @@ export default function Totem() {
           if (isFullscreen) {
             setTimeout(() => {
               reenterFullscreen();
-            }, 500);
+            }, 200);
           }
-        }, 15000);
+        }, 8000);
       } else {
         setLoading(false);
       }
