@@ -14,6 +14,7 @@ export default function Totem() {
   const printWindowRef = useRef<Window | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const loadingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const fullscreenCheckRef = useRef<NodeJS.Timeout | null>(null);
 
   const createTicketMutation = trpc.tickets.create.useMutation();
 
@@ -49,6 +50,7 @@ export default function Totem() {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
       if (loadingTimeoutRef.current) clearTimeout(loadingTimeoutRef.current);
+      if (fullscreenCheckRef.current) clearTimeout(fullscreenCheckRef.current);
       if (printWindowRef.current && !printWindowRef.current.closed) {
         printWindowRef.current.close();
       }
@@ -95,6 +97,20 @@ export default function Totem() {
       (document as any).webkitExitFullscreen();
     }
     setIsFullscreen(false);
+  };
+
+  const reenterFullscreen = async () => {
+    if (!isFullscreen || !containerRef.current) return;
+
+    try {
+      if (containerRef.current.requestFullscreen) {
+        await containerRef.current.requestFullscreen().catch(() => {});
+      } else if ((containerRef.current as any).webkitRequestFullscreen) {
+        (containerRef.current as any).webkitRequestFullscreen();
+      }
+    } catch (err) {
+      console.warn("Erro ao re-entrar em fullscreen:", err);
+    }
   };
 
   const printReceipt = (displayNumber: string, date: string, time: string) => {
@@ -186,9 +202,12 @@ export default function Totem() {
     `;
 
     try {
-      // Limpa timeout anterior
+      // Limpa timeouts anteriores
       if (loadingTimeoutRef.current) {
         clearTimeout(loadingTimeoutRef.current);
+      }
+      if (fullscreenCheckRef.current) {
+        clearTimeout(fullscreenCheckRef.current);
       }
 
       // Fecha janela anterior se existir
@@ -204,27 +223,21 @@ export default function Totem() {
 
         // Aguarda o carregamento e imprime
         const printWindow = printWindowRef.current;
-        printWindow.onload = () => {
-          printWindow.print();
-        };
-
-        // Timeout máximo de 5 segundos - após isso, garante que saia do loading
-        loadingTimeoutRef.current = setTimeout(() => {
+        
+        setTimeout(() => {
           try {
-            if (printWindow && !printWindow.closed) {
-              printWindow.close();
-            }
+            printWindow.focus();
+            printWindow.print();
           } catch (e) {
-            // Ignora erros ao fechar
+            console.error("Erro ao imprimir:", e);
           }
-          setLoading(false);
-        }, 5000);
+        }, 300);
 
         // Monitora quando o usuário fecha a caixa de diálogo de impressão
         let printDialogClosed = false;
         const checkPrintDialog = setInterval(() => {
           try {
-            // Se a janela foi fechada ou se o usuário saiu do print dialog
+            // Se a janela foi fechada
             if (!printWindow || printWindow.closed) {
               if (!printDialogClosed) {
                 printDialogClosed = true;
@@ -235,46 +248,43 @@ export default function Totem() {
                 setLoading(false);
                 
                 // Re-entra em fullscreen após impressão
-                if (isFullscreen && containerRef.current) {
-                  // Primeiro delay para garantir que o print dialog fechou
-                  setTimeout(async () => {
-                    try {
-                      // Verifica se ainda está em fullscreen
-                      const currentFullscreen = !!document.fullscreenElement || !!(document as any).webkitFullscreenElement;
-                      
-                      // Se saiu do fullscreen, re-entra
-                      if (!currentFullscreen) {
-                        if (containerRef.current?.requestFullscreen) {
-                          await containerRef.current.requestFullscreen();
-                        } else if ((containerRef.current as any)?.webkitRequestFullscreen) {
-                          await (containerRef.current as any).webkitRequestFullscreen();
-                        }
-                      }
-                    } catch (err) {
-                      console.warn('Erro ao re-entrar em fullscreen:', err);
-                      // Tenta novamente após 500ms
-                      setTimeout(async () => {
-                        try {
-                          if (containerRef.current?.requestFullscreen) {
-                            await containerRef.current.requestFullscreen();
-                          } else if ((containerRef.current as any)?.webkitRequestFullscreen) {
-                            await (containerRef.current as any).webkitRequestFullscreen();
-                          }
-                        } catch (err2) {
-                          console.warn('Segundo erro ao re-entrar em fullscreen:', err2);
-                        }
-                      }, 500);
-                    }
-                  }, 1000);
+                if (isFullscreen) {
+                  // Primeiro re-entrada
+                  setTimeout(() => {
+                    reenterFullscreen();
+                  }, 800);
+                  
+                  // Segunda tentativa após 2 segundos
+                  fullscreenCheckRef.current = setTimeout(() => {
+                    reenterFullscreen();
+                  }, 2000);
                 }
               }
             }
           } catch (e) {
-            // Ignora erros
             clearInterval(checkPrintDialog);
             setLoading(false);
           }
-        }, 200);
+        }, 100);
+
+        // Timeout máximo de 15 segundos
+        loadingTimeoutRef.current = setTimeout(() => {
+          try {
+            if (printWindow && !printWindow.closed) {
+              printWindow.close();
+            }
+          } catch (e) {
+            // Ignora erros ao fechar
+          }
+          setLoading(false);
+          
+          // Garante que volta para fullscreen
+          if (isFullscreen) {
+            setTimeout(() => {
+              reenterFullscreen();
+            }, 500);
+          }
+        }, 15000);
       } else {
         setLoading(false);
       }
