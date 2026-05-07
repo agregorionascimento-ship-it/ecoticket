@@ -7,12 +7,38 @@ import { Loader2, Maximize2, Minimize2 } from "lucide-react";
 const ECOTICKET_LOGO = "/manus-storage/ecoticket-logo_1b230751.jpeg";
 const CLINIC_LOGO = "/manus-storage/clinic-logo_ea04673f.png";
 
+// Função para gerar som de bip
+const playBipSound = () => {
+  try {
+    const audioContext = new (window.AudioContext || (window as any).webkitAudioContext)();
+    const oscillator = audioContext.createOscillator();
+    const gainNode = audioContext.createGain();
+
+    oscillator.connect(gainNode);
+    gainNode.connect(audioContext.destination);
+
+    // Configurar som: frequência 800Hz, duração 300ms
+    oscillator.frequency.value = 800;
+    oscillator.type = "sine";
+
+    gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+    gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.3);
+
+    oscillator.start(audioContext.currentTime);
+    oscillator.stop(audioContext.currentTime + 0.3);
+  } catch (error) {
+    console.log("Áudio não disponível:", error);
+  }
+};
+
 export default function CallPanel() {
   const [currentTicket, setCurrentTicket] = useState<any>(null);
   const [calledTickets, setCalledTickets] = useState<any[]>([]);
   const [recalledTickets, setRecalledTickets] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isHighlighting, setIsHighlighting] = useState(false);
+  const [previousTicketId, setPreviousTicketId] = useState<number | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   const getCurrentTicketQuery = trpc.tickets.getCurrent.useQuery(undefined, {
@@ -27,12 +53,26 @@ export default function CallPanel() {
 
   useEffect(() => {
     if (getCurrentTicketQuery.data !== undefined && getCalledTicketsQuery.data !== undefined && getRecalledTicketsQuery.data !== undefined) {
-      setCurrentTicket(getCurrentTicketQuery.data);
+      const newTicket = getCurrentTicketQuery.data;
+      
+      // Se há uma nova senha chamada (mudou de ticket)
+      if (newTicket && newTicket.id !== previousTicketId) {
+        playBipSound();
+        setIsHighlighting(true);
+        setPreviousTicketId(newTicket.id);
+        
+        // Remover destaque após 3 segundos
+        setTimeout(() => {
+          setIsHighlighting(false);
+        }, 3000);
+      }
+      
+      setCurrentTicket(newTicket);
       setCalledTickets(getCalledTicketsQuery.data || []);
       setRecalledTickets(getRecalledTicketsQuery.data || []);
       setLoading(false);
     }
-  }, [getCurrentTicketQuery.data, getCalledTicketsQuery.data, getRecalledTicketsQuery.data]);
+  }, [getCurrentTicketQuery.data, getCalledTicketsQuery.data, getRecalledTicketsQuery.data, previousTicketId]);
 
   // Listener para ESC sair do fullscreen
   useEffect(() => {
@@ -101,6 +141,22 @@ export default function CallPanel() {
 
   return (
     <div ref={containerRef} className="min-h-screen bg-gradient-to-br from-blue-50 via-green-50 to-orange-50 p-8 relative">
+      {/* Estilos para animação de pulse */}
+      <style>{`
+        @keyframes pulse-highlight {
+          0%, 100% {
+            background: linear-gradient(to bottom right, #3b82f6, #2563eb);
+          }
+          50% {
+            background: linear-gradient(to bottom right, #10b981, #059669);
+          }
+        }
+        
+        .pulse-highlight {
+          animation: pulse-highlight 1s ease-in-out infinite;
+        }
+      `}</style>
+
       {/* Logo EcoTicket no Canto Superior Esquerdo */}
       <div className="absolute top-4 left-4">
         <img src={ECOTICKET_LOGO} alt="EcoTicket" className="h-12 w-auto" />
@@ -123,7 +179,11 @@ export default function CallPanel() {
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-6 max-w-7xl mx-auto">
         {/* Senha Atual - Ocupando 4 colunas (aumentado) */}
         <div className="lg:col-span-4">
-          <Card className="bg-gradient-to-br from-blue-500 to-blue-600 text-white p-16 rounded-2xl shadow-2xl flex flex-col justify-center items-center">
+          <Card className={`text-white p-16 rounded-2xl shadow-2xl flex flex-col justify-center items-center transition-all duration-300 ${
+            isHighlighting 
+              ? "pulse-highlight" 
+              : "bg-gradient-to-br from-blue-500 to-blue-600"
+          }`}>
             {currentTicket ? (
               <>
                 <p className="text-3xl mb-6 opacity-90">Chamando</p>
@@ -160,8 +220,6 @@ export default function CallPanel() {
             </div>
           </Card>
         </div>
-
-
       </div>
     </div>
   );
