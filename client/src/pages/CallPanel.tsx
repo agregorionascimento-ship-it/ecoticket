@@ -161,26 +161,7 @@ export default function CallPanel() {
           </Card>
         </div>
 
-        {/* Senhas Já Chamadas (Recalls) */}
-        {recalledTickets.length > 0 && (
-          <div className="lg:col-span-4">
-            <Card className="bg-white p-8 rounded-2xl shadow-lg">
-              <h3 className="text-2xl font-bold text-gray-800 mb-6">Senhas Já Chamadas</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-8 gap-3" style={{ maxHeight: "calc(4 * 120px)", overflow: "hidden" }}>
-                {recalledTickets.slice(0, 8).map((ticket) => (
-                  <div key={`${ticket.id}-${ticket.calledAt}`} className="flex flex-col items-center justify-center p-3 bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg border border-purple-300">
-                    <p className="text-xs text-gray-600 mb-1">Rechamada</p>
-                    <p className="text-xl font-bold text-purple-600">{ticket.displayNumber}</p>
-                    <Badge className="bg-purple-500 text-white px-2 py-1 text-xs mt-2 mb-1">
-                      Guichê {ticket.counterNumber}
-                    </Badge>
-                    <p className="text-xs text-gray-700 text-center">{ticket.attendantName}</p>
-                  </div>
-                ))}
-              </div>
-            </Card>
-          </div>
-        )}
+
       </div>
     </div>
   );
