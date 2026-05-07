@@ -6,7 +6,7 @@ import { z } from "zod";
 import { getDb } from "./db";
 import { eq } from "drizzle-orm";
 import { counters, attendants } from "../drizzle/schema";
-import { createTicket, getWaitingTickets, getCurrentTicket, callNextTicket, recallTicket, serveTicket, resetTickets, getAttendanceStats, getCountersWithAttendants, getCalledTickets } from "./db";
+import { createTicket, getWaitingTickets, getCurrentTicket, callNextTicket, recallTicket, serveTicket, resetTickets, getAttendanceStats, getCountersWithAttendants, getCalledTickets, getRecalledTickets } from "./db";
 
 export const appRouter = router({
     // if you need to use socket.io, read and register route in server/_core/index.ts, all api should start with '/api/' so that the gateway can route correctly
@@ -36,6 +36,9 @@ export const appRouter = router({
     }),
     getCalled: publicProcedure.query(async () => {
       return getCalledTickets();
+    }),
+    getRecalled: publicProcedure.query(async () => {
+      return getRecalledTickets();
     }),
     callNext: protectedProcedure
       .input(z.object({ counterId: z.number(), attendantId: z.number() }))

@@ -11,6 +11,7 @@ export default function CallPanel() {
   const [currentTicket, setCurrentTicket] = useState<any>(null);
   const [waitingTickets, setWaitingTickets] = useState<any[]>([]);
   const [calledTickets, setCalledTickets] = useState<any[]>([]);
+  const [recalledTickets, setRecalledTickets] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -24,15 +25,19 @@ export default function CallPanel() {
   const getCalledTicketsQuery = trpc.tickets.getCalled.useQuery(undefined, {
     refetchInterval: 3000,
   });
+  const getRecalledTicketsQuery = trpc.tickets.getRecalled.useQuery(undefined, {
+    refetchInterval: 3000,
+  });
 
   useEffect(() => {
-    if (getCurrentTicketQuery.data !== undefined && getWaitingTicketsQuery.data !== undefined && getCalledTicketsQuery.data !== undefined) {
+    if (getCurrentTicketQuery.data !== undefined && getWaitingTicketsQuery.data !== undefined && getCalledTicketsQuery.data !== undefined && getRecalledTicketsQuery.data !== undefined) {
       setCurrentTicket(getCurrentTicketQuery.data);
       setWaitingTickets(getWaitingTicketsQuery.data || []);
       setCalledTickets(getCalledTicketsQuery.data || []);
+      setRecalledTickets(getRecalledTicketsQuery.data || []);
       setLoading(false);
     }
-  }, [getCurrentTicketQuery.data, getWaitingTicketsQuery.data, getCalledTicketsQuery.data]);
+  }, [getCurrentTicketQuery.data, getWaitingTicketsQuery.data, getCalledTicketsQuery.data, getRecalledTicketsQuery.data]);
 
   // Listener para ESC sair do fullscreen
   useEffect(() => {
@@ -163,7 +168,7 @@ export default function CallPanel() {
                 return (
                   <div key={ticket.id} className={`flex items-center justify-between p-3 ${bgClass} rounded-lg`}>
                     <div>
-                      <p className={`text-sm ${textClass}`}>Posição {index + 1}</p>
+                      <p className={`text-sm ${textClass}`}>Faltam {index}</p>
                       <p className={`text-3xl font-bold ${numberClass}`}>{ticket.displayNumber}</p>
                     </div>
                     <Badge className={index === 0 ? "bg-blue-600 text-white" : index === 1 ? "bg-green-600 text-white" : "bg-gray-400 text-white"}>
@@ -178,6 +183,27 @@ export default function CallPanel() {
             </div>
           </Card>
         </div>
+
+        {/* Senhas Rechamadas */}
+        {recalledTickets.length > 0 && (
+          <div className="lg:col-span-4">
+            <Card className="bg-white p-8 rounded-2xl shadow-lg">
+              <h3 className="text-2xl font-bold text-gray-800 mb-6">Senhas Rechamadas</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-8 gap-3" style={{ maxHeight: "calc(4 * 120px)", overflow: "hidden" }}>
+                {recalledTickets.slice(0, 8).map((ticket) => (
+                  <div key={`${ticket.id}-${ticket.calledAt}`} className="flex flex-col items-center justify-center p-3 bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg border border-purple-300">
+                    <p className="text-xs text-gray-600 mb-1">Rechamada</p>
+                    <p className="text-xl font-bold text-purple-600">{ticket.displayNumber}</p>
+                    <Badge className="bg-purple-500 text-white px-2 py-1 text-xs mt-2 mb-1">
+                      Guichê {ticket.counterNumber}
+                    </Badge>
+                    <p className="text-xs text-gray-700 text-center">{ticket.attendantName}</p>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          </div>
+        )}
 
         {/* Senhas Já Chamadas */}
         <div className="lg:col-span-4">

@@ -355,6 +355,63 @@ export async function callNextTicket(counterId: number, attendantId: number) {
 }
 
 /**
+ * Obter senhas rechamadas
+ */
+export async function getRecalledTickets() {
+  const db = await getDb();
+  if (!db) return [];
+
+  // Obter chamadas que foram feitas (histórico de recalls)
+  const callsData = await db.select().from(calls).orderBy(desc(calls.calledAt));
+  
+  // Enriquecer com informações de ticket, guichê e atendente
+  const enriched = await Promise.all(
+    callsData.map(async (call) => {
+      let displayNumber = "";
+      let counterNumber = "";
+      let attendantName = "Atendente";
+      let ticketType = "normal";
+      
+      // Obter informações do ticket
+      if (call.ticketId) {
+        const ticketResult = await db.select().from(tickets).where(eq(tickets.id, call.ticketId)).limit(1);
+        if (ticketResult.length > 0) {
+          const ticket = ticketResult[0];
+          ticketType = ticket.type;
+          displayNumber = `${ticket.type === "normal" ? "N" : "P"}${String(ticket.number).padStart(3, "0")}`;
+        }
+      }
+      
+      // Obter informações do guichê
+      if (call.counterId) {
+        const counterResult = await db.select().from(counters).where(eq(counters.id, call.counterId)).limit(1);
+        if (counterResult.length > 0) {
+          counterNumber = String(counterResult[0].number);
+        }
+      }
+      
+      // Obter informações do atendente
+      if (call.attendantId) {
+        const attendantResult = await db.select().from(attendants).where(eq(attendants.id, call.attendantId)).limit(1);
+        if (attendantResult.length > 0) {
+          attendantName = attendantResult[0].name;
+        }
+      }
+      
+      return {
+        ...call,
+        displayNumber,
+        counterNumber,
+        attendantName,
+        ticketType,
+      };
+    })
+  );
+  
+  return enriched;
+}
+
+/**
  * Rechamar senha
  */
 export async function recallTicket(ticketId: number, counterId: number, attendantId: number) {
