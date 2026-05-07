@@ -40,12 +40,12 @@ export const appRouter = router({
     getRecalled: publicProcedure.query(async () => {
       return getRecalledTickets();
     }),
-    callNext: protectedProcedure
+    callNext: publicProcedure
       .input(z.object({ counterId: z.number(), attendantId: z.number() }))
       .mutation(async ({ input }) => {
         return callNextTicket(input.counterId, input.attendantId);
       }),
-    recall: protectedProcedure
+    recall: publicProcedure
       .input(z.object({ ticketId: z.number(), counterId: z.number(), attendantId: z.number() }))
       .mutation(async ({ input }) => {
         return recallTicket(input.ticketId, input.counterId, input.attendantId);
