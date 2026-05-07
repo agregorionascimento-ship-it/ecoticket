@@ -224,14 +224,24 @@ export default function Totem() {
         // Aguarda o carregamento e imprime
         const printWindow = printWindowRef.current;
         
-        setTimeout(() => {
+        // Tenta imprimir quando o documento está pronto
+        const tryPrint = () => {
           try {
             printWindow.focus();
             printWindow.print();
+            console.log("Impressão iniciada");
           } catch (e) {
             console.error("Erro ao imprimir:", e);
           }
-        }, 300);
+        };
+        
+        // Tenta imprimir com delay
+        setTimeout(tryPrint, 300);
+        
+        // Se onload disparar, tenta novamente
+        if (printWindow.document.readyState === 'loading') {
+          printWindow.onload = tryPrint;
+        }
 
         // Monitora quando o usuário fecha a caixa de diálogo de impressão
         let printDialogClosed = false;
